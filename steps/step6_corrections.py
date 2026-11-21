@@ -15,8 +15,8 @@ Correction methods (main method of each case chosen BEFORE seeing results, marke
                      criterion matter?)
 recovered_pct = (uncorrected - corrected) / (uncorrected - oracle) * 100
 
-Run:  python step6_corrections.py            (GPU: a few minutes)
-      python step6_corrections.py --quick    (small phantom, 2 cases: script test only)
+Run:  python -m steps.step6_corrections            (GPU: a few minutes)
+      python -m steps.step6_corrections --quick    (small phantom, 2 cases: script test only)
 Saves step6_results.csv and step6_images.npz (used by final_result5.py).
 """
 import argparse

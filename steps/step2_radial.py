@@ -3,7 +3,7 @@
    radial sequence -> same Bloch simulation -> 3 density compensations x our Kaiser-Bessel gridding
    -> image, with three checks on the gridding and a comparison with the ground truth.
 
-Run:  python step2_radial.py        (run step1_cartesian.py first: check A reuses its signal)
+Run:  python -m steps.step2_radial        (run step1_cartesian.py first: check A reuses its signal)
 """
 import os
 import time

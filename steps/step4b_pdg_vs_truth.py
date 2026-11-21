@@ -5,7 +5,7 @@ The ground truth (Ernst formula) assumes perfect spoiling. For each design this 
   - our own engine's image (perfect spoiling, identical to MRzero --mode iso)
 and compares both with the ground truth, overall and per tissue (white matter, grey matter, CSF).
 
-Run:  python step4b_pdg_vs_truth.py      (about 7 minutes on CPU, faster with a GPU)
+Run:  python -m steps.step4b_pdg_vs_truth      (about 7 minutes on CPU, faster with a GPU)
 Saves step4b_pdg_vs_truth.csv and step4b_pdg_vs_truth.png.
 """
 import csv

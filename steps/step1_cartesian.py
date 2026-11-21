@@ -3,7 +3,7 @@
    PyPulseq sequence (.seq) -> Bloch simulation of a BrainWeb slice -> inverse FFT -> image,
    compared with the ground truth (Ernst formula on the same phantom).
 
-Run:  python step1_cartesian.py
+Run:  python -m steps.step1_cartesian
 """
 import time
 import numpy as np

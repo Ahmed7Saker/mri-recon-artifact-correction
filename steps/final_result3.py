@@ -7,7 +7,7 @@ Builds the table and plots from saved run tables (no new simulation):
     runs/cpu_local/step4_comparison_torch_engine.csv
                                            first step 4 version (our engine, perfect spoiling, CPU):
                                            image error vs square and disk truth, our engine's CPU time
-Run:  python final_result3.py
+Run:  python -m steps.final_result3
 
 Saves in final_results/:
     result3_table.csv           one row per design with every phase A number

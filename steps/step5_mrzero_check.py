@@ -7,7 +7,7 @@ a delayed acquisition exactly. We compare:
     our engine on the normal radial.seq, with the trajectory from imperfections.delay(tau)
 They must agree (the tiny T2 decay over tau is the only physical difference).
 
-Run:  python step5_mrzero_check.py      (a few minutes on CPU)
+Run:  python -m steps.step5_mrzero_check      (a few minutes on CPU)
 """
 import numpy as np
 from mrisim.config import CFG

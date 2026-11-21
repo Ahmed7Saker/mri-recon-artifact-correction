@@ -1,7 +1,7 @@
 """FINAL RESULT 2: how each gradient imperfection damages each design (phase B).
 
 Builds the table and plots from step5_results.csv and step5_images.npz (no new simulation).
-Run step5_imperfections.py first, then:   python final_result2.py
+Run step5_imperfections.py first, then:   python -m steps.final_result2
 
 Saves in final_results/:
     result2_table.csv         every run: design, imperfection, severity, trajectory error, image error

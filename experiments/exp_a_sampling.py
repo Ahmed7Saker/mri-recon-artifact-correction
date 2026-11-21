@@ -3,7 +3,7 @@
 Sweeps acceleration / readout count:
   - Cartesian lines  : 128, 96, 64, 48, 32
   - Radial spokes    : 202, 128, 96, 64, 32
-  - Spiral interleaves: 1, 2, 4, 8
+  - Spiral interleaves: 1, 2, 4, 8 (same k-space coverage, longer readouts; TR raised to fit, truth uses that TR)
 
 Outputs in final_results/:
   exp_a_sampling.csv   metrics vs. total samples and readout time
@@ -22,7 +22,8 @@ import matplotlib.pyplot as plt
 from mrisim.config import CFG
 from mrisim import phantom, sequences, seq_io, bloch, recon, dcf
 from mrisim.gridding import KBGridder
-from mrisim.metrics import scaled, nrmse, ssim, psnr
+from experiments.ext import sequences as xseq, recon as xrecon
+from experiments.ext.metrics import scaled, nrmse, ssim, psnr
 
 COL = {"cartesian": "#2a78d6", "radial": "#eb6834", "spiral": "#1baf7a"}
 MARK = {"cartesian": "o", "radial": "s", "spiral": "^"}
@@ -50,18 +51,18 @@ def run_experiments(cfg, out_dir):
 
     # ---- Cartesian
     for n_lines in CART_LINES:
-        lines = sequences.undersample_lines(cfg.N, n_lines)
-        seq_file = sequences.cartesian_gre(cfg, fname="_tmp_exp_a_cart.seq", line_indices=lines)
+        lines = xseq.undersample_lines(cfg.N, n_lines)
+        seq_file = xseq.cartesian_gre_undersampled(cfg, lines, fname="_tmp_exp_a_cart.seq")
         k, t_adc, t_exc, flips, TE = seq_io.read_for_simulation(seq_file)
         truth = phantom.ground_truth(cfg, pd, t1, t2, TE, "square")
         sig = bloch.simulate(pos, PD, T1, T2, k, t_adc, t_exc, flips).numpy()
-        img, _ = recon.cartesian_undersampled_ifft(sig, cfg, lines)
+        img, _ = xrecon.cartesian_undersampled_ifft(sig, cfg, lines)
         a = scaled(img, truth)
         ro_ms = float(np.ptp(t_adc[(t_adc > t_exc[cfg.n_dummy]) & (t_adc < t_exc[cfg.n_dummy + 1])]) * 1e3)
         rows.append(dict(
             design="cartesian", param_name="lines", param_val=n_lines,
             total_samples=len(t_adc), readout_ms=round(ro_ms, 3),
-            total_scan_s=round(len(lines) * cfg.TR, 3),
+            total_scan_s=round(len(lines) * cfg.TR, 3), TR_ms=round(cfg.TR * 1e3, 2),
             nrmse_pct=round(nrmse(a, truth) * 100, 3),
             ssim=round(ssim(a, truth), 4),
             psnr_db=round(psnr(a, truth), 2),
@@ -82,7 +83,7 @@ def run_experiments(cfg, out_dir):
         rows.append(dict(
             design="radial", param_name="spokes", param_val=n_spokes,
             total_samples=len(t_adc), readout_ms=round(ro_ms, 3),
-            total_scan_s=round(n_spokes * cfg.TR, 3),
+            total_scan_s=round(n_spokes * cfg.TR, 3), TR_ms=round(cfg.TR * 1e3, 2),
             nrmse_pct=round(nrmse(a, truth) * 100, 3),
             ssim=round(ssim(a, truth), 4),
             psnr_db=round(psnr(a, truth), 2),
@@ -93,24 +94,25 @@ def run_experiments(cfg, out_dir):
 
     # ---- Spiral
     for n_int in SPI_INTERLEAVES:
-        seq_file, info = sequences.spiral_gre(cfg, n_interleaves=n_int, fov_os=1.0, fname="_tmp_exp_a_spi.seq")
+        # Few interleaves = long readouts that do not fit in TR = 10 ms. The TR is then raised to fit
+        # (cfg_i), and the ground truth uses that same TR, so the comparison stays fair.
+        seq_file, info, cfg_i = xseq.spiral_gre_fit_tr(cfg, n_int, fov_os=1.0, fname="_tmp_exp_a_spi.seq")
         k, t_adc, t_exc, flips, TE = seq_io.read_for_simulation(seq_file)
-        truth = phantom.ground_truth(cfg, pd, t1, t2, TE, "disk")
+        truth = phantom.ground_truth(cfg_i, pd, t1, t2, TE, "disk")
         sig = bloch.simulate(pos, PD, T1, T2, k, t_adc, t_exc, flips).numpy()
         g = KBGridder(k, cfg)
         a = scaled(g.recon(sig, dcf.pipe_menon(g)), truth)
-        actual_tr = float(np.median(np.diff(t_exc))) if len(t_exc) > 1 else cfg.TR
         rows.append(dict(
             design="spiral", param_name="interleaves", param_val=n_int,
             total_samples=len(t_adc), readout_ms=round(float(info["readout_ms"]), 3),
-            total_scan_s=round(n_int * actual_tr, 3),
+            total_scan_s=round(n_int * cfg_i.TR, 3), TR_ms=round(cfg_i.TR * 1e3, 2),
             nrmse_pct=round(nrmse(a, truth) * 100, 3),
             ssim=round(ssim(a, truth), 4),
             psnr_db=round(psnr(a, truth), 2),
         ))
         images[f"spiral|{n_int}"] = a
         images["spiral|truth"] = truth
-        print(f"[Exp A][spiral]    interleaves={n_int:2d} | samples={len(t_adc):6d} | NRMSE={rows[-1]['nrmse_pct']:.2f}%")
+        print(f"[Exp A][spiral]    interleaves={n_int:2d} | samples={len(t_adc):6d} | TR={cfg_i.TR*1e3:.0f} ms | NRMSE={rows[-1]['nrmse_pct']:.2f}%")
 
     csv_path = os.path.join(out_dir, "exp_a_sampling.csv")
     with open(csv_path, "w", newline="") as f:

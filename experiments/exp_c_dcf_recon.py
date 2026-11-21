@@ -22,7 +22,8 @@ import matplotlib.pyplot as plt
 from mrisim.config import CFG
 from mrisim import phantom, sequences, seq_io, bloch, recon, dcf
 from mrisim.gridding import KBGridder
-from mrisim.metrics import scaled, nrmse, ssim, psnr, background_energy
+from experiments.ext import recon as xrecon
+from experiments.ext.metrics import scaled, nrmse, ssim, psnr, background_energy
 
 SURFACE, INK, INK2, GRID = "#fcfcfb", "#0b0b0b", "#52514e", "#e4e3df"
 COL_RECON = {"gridding_fft": "#2a78d6", "direct_adjoint": "#eb6834"}
@@ -85,7 +86,7 @@ def run_experiments(cfg, out_dir):
 
             # 2) Direct Adjoint
             t0 = time.time()
-            img_adj = recon.direct_adjoint(k, sig, w, cfg)
+            img_adj = xrecon.direct_adjoint(k, sig, w, cfg)
             t_adj = time.time() - t0
             a_adj = scaled(img_adj, truth)
             rows.append(dict(

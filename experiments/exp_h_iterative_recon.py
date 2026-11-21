@@ -20,7 +20,8 @@ import matplotlib.pyplot as plt
 from mrisim.config import CFG
 from mrisim import phantom, sequences, seq_io, bloch, recon, dcf
 from mrisim.gridding import KBGridder
-from mrisim.metrics import scaled, nrmse, ssim, psnr
+from experiments.ext import recon as xrecon, sequences as xseq
+from experiments.ext.metrics import scaled, nrmse, ssim, psnr
 
 SURFACE, INK, INK2, GRID = "#fcfcfb", "#0b0b0b", "#52514e", "#e4e3df"
 CASES = [
@@ -46,12 +47,14 @@ def run_experiments(cfg, out_dir):
 
     rows, images = [], {}
     for design, param, label in CASES:
+        cfg_i = cfg
         if design == "radial":
             seq_file = sequences.radial_gre(cfg, n_spokes=param, fname="_tmp_exp_h_rad.seq")
         else:
-            seq_file, _ = sequences.spiral_gre(cfg, n_interleaves=param, fov_os=1.0, fname="_tmp_exp_h_spi.seq")
+            # few interleaves = long readouts: the TR is raised to fit, and the truth uses that TR
+            seq_file, _, cfg_i = xseq.spiral_gre_fit_tr(cfg, param, fov_os=1.0, fname="_tmp_exp_h_spi.seq")
         k, t_adc, t_exc, flips, TE = seq_io.read_for_simulation(seq_file)
-        truth = phantom.ground_truth(cfg, pd, t1, t2, TE, "disk")
+        truth = phantom.ground_truth(cfg_i, pd, t1, t2, TE, "disk")
         sig = bloch.simulate(pos, PD, T1, T2, k, t_adc, t_exc, flips).numpy()
         g = KBGridder(k, cfg)
 
@@ -60,7 +63,7 @@ def run_experiments(cfg, out_dir):
         t_dcf = time.time() - t0
 
         t0 = time.time()
-        img_cg = recon.cg_recon(g, sig, n_iter=15, lam=1e-2)
+        img_cg = xrecon.cg_recon(g, sig, n_iter=15, lam=1e-2)
         t_cg = time.time() - t0
 
         tag = f"{design}_{param}"
