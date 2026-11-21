@@ -5,6 +5,7 @@
 
 Run:  python -m steps.step3_spiral
 """
+import csv
 import time
 import numpy as np
 import matplotlib
@@ -16,6 +17,7 @@ from skimage.metrics import structural_similarity
 from mrisim.config import CFG, GAMMA_BAR
 from mrisim import phantom, sequences, seq_io, bloch, dcf
 from mrisim.gridding import KBGridder
+from mrisim.quality import psnr_db
 
 cfg, N_INT, FOV_OS = CFG, 20, 1.25
 # 16 interleaves at exactly 1/FOV spacing is "Nyquist", but spiral aliasing forms a ring of radius FOV
@@ -69,9 +71,11 @@ coord = k * cfg.fov
 ref = np.abs(sigpy.nufft_adjoint(signal * weights["pipe-menon"], coord, (cfg.N, cfg.N), oversamp=2, width=4))
 print(f"   B  spiral: our gridding vs SigPy NUFFT        NRMSE {nrmse(scaled(images['pipe-menon'], ref), ref) * 100:.3f} %")
 r = np.linalg.norm(k, axis=1)
+flatness = {}
 for name, w in weights.items():
     D = gridder.interp(gridder.grid(w))
     D = D / np.median(D[(r > 50) & (r < 200)])
+    flatness[name] = dict(flat_centre=round(float(np.median(D[r < 5])), 3), flat_edge=round(float(np.median(D[r > 280])), 3))
     print(f"   C  density flatness, {name:<11} centre (|k|<5) {np.median(D[r < 5]):.3f}   "
           f"mid {np.median(D[(r > 50) & (r < 200)]):.3f}   edge (|k|>280) {np.median(D[r > 280]):.3f}")
 
@@ -79,14 +83,21 @@ for name, w in weights.items():
 gt_square = phantom.ground_truth(cfg, pd, t1, t2, TE, "square")
 gt_disk = phantom.ground_truth(cfg, pd, t1, t2, TE, "disk")
 print("[6 vs truth]   DCF          vs square truth (NRMSE, SSIM)   vs disk truth (NRMSE, SSIM)")
-results = {}
+results, dcf_rows = {}, []
 for name, img in images.items():
     a, b = scaled(img, gt_square), scaled(img, gt_disk)
     results[name] = a
+    dcf_rows.append(dict(dcf=name, nrmse_square_pct=round(nrmse(a, gt_square) * 100, 3),
+                         ssim_square=round(structural_similarity(gt_square, a, data_range=gt_square.max()), 4),
+                         nrmse_disk_pct=round(nrmse(b, gt_disk) * 100, 3),
+                         ssim_disk=round(structural_similarity(gt_disk, b, data_range=gt_disk.max()), 4),
+                         psnr_disk_db=round(psnr_db(b, gt_disk), 2), **flatness[name]))
     print(f"               {name:<11}  {nrmse(a, gt_square) * 100:6.2f} %  "
           f"{structural_similarity(gt_square, a, data_range=gt_square.max()):.3f}"
           f"              {nrmse(b, gt_disk) * 100:6.2f} %  "
           f"{structural_similarity(gt_disk, b, data_range=gt_disk.max()):.3f}")
+with open("step3_dcf.csv", "w", newline="") as f:                  # DCF comparison, for final_summary
+    wr = csv.DictWriter(f, fieldnames=list(dcf_rows[0].keys())); wr.writeheader(); wr.writerows(dcf_rows)
 
 # figures -------------------------------------------------------------------------
 fig, ax = plt.subplots(2, 4, figsize=(18, 9))

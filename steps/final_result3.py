@@ -22,6 +22,9 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
+from mrisim.config import CFG
+from mrisim.quality import reference_truths, psnr_from_nrmse
+
 os.makedirs("final_results", exist_ok=True)
 read = lambda f: {r["design"]: r for r in csv.DictReader(open(f))}
 gpu = read("runs/colab_a100/step4_comparison.csv")
@@ -31,6 +34,9 @@ designs = ["cartesian", "radial", "spiral"]
 f = lambda d, src, c: float(src[d][c]) if src[d][c] not in ("", None) else None
 
 # ------------------------------------------------------------------ table
+T = reference_truths(CFG)                                     # PSNR from the NRMSE and the same truth
+psnr = lambda d, c, shape: (round(psnr_from_nrmse(cpu_torch[d][c], T[f"{d}|{shape}"]), 2)
+                            if cpu_torch[d][c] not in ("", None) else None)
 rows = []
 for d in designs:
     rows.append(dict(
@@ -38,6 +44,7 @@ for d in designs:
         acquisition_s=f(d, gpu, "acq_s"), total_with_dummies_s=f(d, gpu, "total_scan_s"),
         nrmse_vs_square_truth_pct=f(d, cpu_torch, "nrmse_square"), ssim_vs_square_truth=f(d, cpu_torch, "ssim_square"),
         nrmse_vs_disk_truth_pct=f(d, cpu_torch, "nrmse_disk"),
+        psnr_vs_square_truth_db=psnr(d, "nrmse_square", "square"), psnr_vs_disk_truth_db=psnr(d, "nrmse_disk", "disk"),
         psf_fwhm_x_mm=f(d, gpu, "fwhm_x_mm"), psf_fwhm_diag_mm=f(d, gpu, "fwhm_diag_mm"),
         mrzero_cpu_s=mr0_t[(d, "cpu")], mrzero_gpu_s=mr0_t[(d, "cuda")],
         our_engine_cpu_s=f(d, cpu_torch, "sim_s"), our_engine_gpu_s=f(d, gpu, "torch_engine_s"),

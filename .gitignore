@@ -20,3 +20,9 @@ __pycache__/
 /report_1_architecture_and_codebase.md
 /report_2_experiments_results_and_conclusions.md
 /*.zip
+/reference_truths.npz
+/step2_dcf.csv
+/step3_dcf.csv
+/step7_results.csv
+/step7_images.npz
+/step7_*.png

@@ -55,14 +55,15 @@ Scripts are run as modules (`python -m folder.script`) from the repository root,
 | File | Contents |
 | --- | --- |
 | `config.py` | all shared parameters (FOV 220 mm, matrix 128, 40 mT/m, 150 T/m/s, TR 10 ms, flip 15 deg) |
-| `phantom.py` | BrainWeb slice on the 256 x 256 simulation grid; ground truth (Ernst formula, band-limited) |
+| `phantom.py` | BrainWeb slice on the 256 x 256 simulation grid; ground truth (Ernst formula, band-limited); B0 field map |
 | `sequences.py` | PyPulseq sequences: Cartesian, radial (201 spokes), time-optimal spiral (20 interleaves). A TR too short for its blocks raises `TRTooShortError` (never stretched silently) |
 | `seq_io.py` | `.seq` file -> k(t), ADC times, pulse times, flip angles |
-| `bloch.py` | our Bloch engine: exact solution per TR; all samples in GPU-memory-sized batches |
+| `bloch.py` | our Bloch engine: exact solution per TR; all samples in GPU-memory-sized batches; optional B0 off-resonance per spin |
 | `mr0_sim.py` | MRzero as simulator (PDG or iso), CPU or GPU |
 | `gridding.py`, `dcf.py`, `recon.py` | Kaiser-Bessel gridding as sparse GPU matrices; ramp / spiral-analytic / Voronoi / Pipe-Menon weights; FFT |
-| `imperfections.py` | gradients on a 1 us grid; delay, eddy-current and slew-limit models; actual trajectory |
-| `corrections.py` | fast trial trajectories; radial phase-slope delay estimate; autofocus (entropy, gradient energy, data consistency) |
+| `imperfections.py` | gradients on a 1 us grid; delay, eddy-current, slew-limit and amplitude-limit models; actual trajectory |
+| `corrections.py` | fast trial trajectories; radial phase-slope delay estimate; autofocus (entropy, gradient energy, data consistency); B0 correction with a known field map |
+| `quality.py` | PSNR (directly, or exactly from a saved NRMSE and the same truth); ground truths of the three standard designs |
 | `device.py` | GPU selection (CPU only with `MRISIM_ALLOW_CPU=1`), full-precision float32 on A100 |
 
 ### `experiments/ext/` (Seif's additions)
@@ -81,14 +82,19 @@ Scripts are run as modules (`python -m folder.script`) from the repository root,
 | Script | What it does |
 | --- | --- |
 | `step1_cartesian` | Cartesian end to end (NRMSE 0.15 % vs truth) |
-| `step2_radial` | radial: three density compensations, our gridding, checks vs SigPy |
-| `step3_spiral` | spiral: time-optimal design, reconstruction, checks |
+| `step2_radial` | radial: three density compensations, our gridding, checks vs SigPy (saves `step2_dcf.csv`) |
+| `step3_spiral` | spiral: time-optimal design, reconstruction, checks (saves `step3_dcf.csv`) |
 | `step4_compare` | phase A comparison with MRzero on CPU and GPU (CPU-vs-GPU sheet) |
 | `step4b_pdg_vs_truth` + `final_result1` | final result 1: perfect vs real spoiling |
-| `step4c_iso_vs_pdg` | result 4: MRzero iso vs PDG |
+| `step4c_iso_vs_pdg` + `final_result4` | result 4: MRzero iso vs PDG (plots, and the table with PSNR) |
 | `final_result3` | final result 3: phase A plots from `runs/` |
-| `step5_imperfections` + `step5_mrzero_check` + `final_result2` | phase B: imperfection sweeps, MRzero validation, final result 2 |
+| `step5_imperfections` + `step5_mrzero_check` + `final_result2` | phase B: delay, eddy currents, slew and amplitude limits, slew and amplitude redesigns; MRzero validation; final result 2 |
 | `step6_corrections` + `final_result5` | phase C: corrections vs uncorrected Cartesian, final result 5 |
+| `step7_off_resonance` + `final_result6` | bonus: B0 off-resonance 0-200 Hz, uncorrected and corrected with the field map, final result 6 |
+| `final_summary` | which design is most robust to each imperfection, and which density compensation is best |
+
+Every final result table has NRMSE, SSIM and PSNR against the same ground truth. The same code runs on the
+GPU (default, Colab A100) and on the CPU (`MRISIM_ALLOW_CPU=1`); the two agree to <= 0.005 %.
 
 ## Experiments (`experiments/`, Seif)
 
