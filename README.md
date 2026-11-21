@@ -30,39 +30,80 @@ The code runs on a CUDA GPU and stops with a message if none is attached. Simula
 ## Run it locally
 
     pip install -r requirements.txt
-    python step1_cartesian.py      # and so on, in order
+    python -m steps.step1_cartesian          # always from the repository root, and so on in order
+    python -m experiments.exp_a_sampling     # an experiment
+    MRISIM_ALLOW_CPU=1 python -m steps.step6_corrections --quick   # on a computer without a GPU
 
-## Layout
+Scripts are run as modules (`python -m folder.script`) from the repository root, so `mrisim`, `data/` and
+`runs/` are found and outputs land in the root as before.
 
-| Path | Contents |
+## Layout: who owns what
+
+| Folder | Owner | Contents |
+| --- | --- | --- |
+| `mrisim/` | Ahmed | the simulator itself (below). Nothing experiment-specific lives here |
+| `steps/` | Ahmed | steps 1-6 and final results 1, 2, 3, 5 (the main pipeline and results) |
+| `experiments/` | Seif | experiments A-H, `master_summary.py`, `run_all_experiments.py` |
+| `experiments/ext/` | Seif | the extra functions the experiments need, kept out of `mrisim/` |
+| `notebooks/run_on_colab.ipynb` | both | the Colab notebook: steps in sections 4-7, experiments in 7b |
+| `data/subject05.npz` | | BrainWeb phantom (from the MRzero-Core repository) |
+| `runs/` | Ahmed | saved result tables of earlier runs (used by `final_result3`) |
+| `results/2026-11-20_session/` | Ahmed | reference results of the development session |
+
+### `mrisim/` (core simulator)
+
+| File | Contents |
 | --- | --- |
-| `mrisim/config.py` | all shared parameters (FOV 220 mm, matrix 128, 40 mT/m, 150 T/m/s, TR 10 ms, flip 15 deg) |
-| `mrisim/phantom.py` | BrainWeb slice on the 256 x 256 simulation grid; ground truth (Ernst formula, band-limited) |
-| `mrisim/sequences.py` | PyPulseq sequences: Cartesian, radial (201 spokes), time-optimal spiral (20 interleaves) |
-| `mrisim/seq_io.py` | `.seq` file -> k(t), ADC times, pulse times, flip angles |
-| `mrisim/bloch.py` | our Bloch engine: exact solution per TR; all samples in GPU-memory-sized batches |
-| `mrisim/mr0_sim.py` | MRzero as simulator (PDG or iso), CPU or GPU |
-| `mrisim/gridding.py`, `dcf.py`, `recon.py` | Kaiser-Bessel gridding as sparse GPU matrices; ramp / spiral-analytic / Voronoi / Pipe-Menon weights; FFT |
-| `mrisim/imperfections.py` | gradients on a 1 us grid; delay, eddy-current and slew-limit models; actual trajectory |
-| `mrisim/corrections.py` | fast trial trajectories; radial phase-slope delay estimate; autofocus (entropy, gradient energy, data consistency) |
-| `mrisim/device.py` | GPU selection (CUDA-only), full-precision float32 on A100 |
-| `data/subject05.npz` | BrainWeb phantom (from the MRzero-Core repository) |
-| `runs/` | saved result tables of earlier runs (used by `final_result3.py`) |
-| `results/2026-11-20_session/` | reference results of the development session: final results 1-3, step figures, phase B data |
-| `notebooks/run_on_colab.ipynb` | the Colab notebook |
+| `config.py` | all shared parameters (FOV 220 mm, matrix 128, 40 mT/m, 150 T/m/s, TR 10 ms, flip 15 deg) |
+| `phantom.py` | BrainWeb slice on the 256 x 256 simulation grid; ground truth (Ernst formula, band-limited) |
+| `sequences.py` | PyPulseq sequences: Cartesian, radial (201 spokes), time-optimal spiral (20 interleaves). A TR too short for its blocks raises `TRTooShortError` (never stretched silently) |
+| `seq_io.py` | `.seq` file -> k(t), ADC times, pulse times, flip angles |
+| `bloch.py` | our Bloch engine: exact solution per TR; all samples in GPU-memory-sized batches |
+| `mr0_sim.py` | MRzero as simulator (PDG or iso), CPU or GPU |
+| `gridding.py`, `dcf.py`, `recon.py` | Kaiser-Bessel gridding as sparse GPU matrices; ramp / spiral-analytic / Voronoi / Pipe-Menon weights; FFT |
+| `imperfections.py` | gradients on a 1 us grid; delay, eddy-current and slew-limit models; actual trajectory |
+| `corrections.py` | fast trial trajectories; radial phase-slope delay estimate; autofocus (entropy, gradient energy, data consistency) |
+| `device.py` | GPU selection (CPU only with `MRISIM_ALLOW_CPU=1`), full-precision float32 on A100 |
 
-## Steps
+### `experiments/ext/` (Seif's additions)
+
+| File | Contents |
+| --- | --- |
+| `bloch_offres.py` | `simulate()` with per-spin B0 off-resonance (Exp E) |
+| `sequences.py` | undersampled Cartesian (Exp A); spiral with the TR raised to fit a long readout (Exp A) |
+| `recon.py` | undersampled Cartesian FFT, direct adjoint, B0-corrected and CG reconstructions |
+| `imperfections.py` | gradient amplitude limit, combined amplitude + slew limit (Exp B) |
+| `phantom.py` | smooth off-resonance map and its resampling (Exp E) |
+| `metrics.py` | NRMSE, SSIM, PSNR, background energy |
+
+## Steps (`steps/`, Ahmed)
 
 | Script | What it does |
 | --- | --- |
-| `step1_cartesian.py` | Cartesian end to end (NRMSE 0.15 % vs truth) |
-| `step2_radial.py` | radial: three density compensations, our gridding, checks vs SigPy |
-| `step3_spiral.py` | spiral: time-optimal design, reconstruction, checks |
-| `step4_compare.py` | phase A comparison with MRzero on CPU and GPU (CPU-vs-GPU sheet) |
-| `step4b_pdg_vs_truth.py` + `final_result1.py` | final result 1: perfect vs real spoiling |
-| `step4c_iso_vs_pdg.py` | result 4: MRzero iso vs PDG |
-| `final_result3.py` | final result 3: phase A plots from `runs/` |
-| `step5_imperfections.py` + `step5_mrzero_check.py` + `final_result2.py` | phase B: imperfection sweeps, MRzero validation, final result 2 |
-| `step6_corrections.py` + `final_result5.py` | phase C: corrections vs uncorrected Cartesian, final result 5 |
+| `step1_cartesian` | Cartesian end to end (NRMSE 0.15 % vs truth) |
+| `step2_radial` | radial: three density compensations, our gridding, checks vs SigPy |
+| `step3_spiral` | spiral: time-optimal design, reconstruction, checks |
+| `step4_compare` | phase A comparison with MRzero on CPU and GPU (CPU-vs-GPU sheet) |
+| `step4b_pdg_vs_truth` + `final_result1` | final result 1: perfect vs real spoiling |
+| `step4c_iso_vs_pdg` | result 4: MRzero iso vs PDG |
+| `final_result3` | final result 3: phase A plots from `runs/` |
+| `step5_imperfections` + `step5_mrzero_check` + `final_result2` | phase B: imperfection sweeps, MRzero validation, final result 2 |
+| `step6_corrections` + `final_result5` | phase C: corrections vs uncorrected Cartesian, final result 5 |
+
+## Experiments (`experiments/`, Seif)
+
+| Script | What it does |
+| --- | --- |
+| `exp_a_sampling` | fewer Cartesian lines / radial spokes / spiral interleaves: quality vs samples and readout time |
+| `exp_b_imperfections` | larger delays, slower eddy currents, tight hardware limits: ideal vs uncorrected vs corrected |
+| `exp_c_dcf_recon` | ramp / Voronoi / Pipe-Menon, gridding vs direct adjoint |
+| `exp_d_noise` | complex noise at input SNR 40-10 dB |
+| `exp_e_off_resonance` | B0 off-resonance 0-100 Hz, with frequency-segmented correction |
+| `exp_f_motion` | motion |
+| `exp_g_waveforms` | gradient waveform plots |
+| `exp_h_iterative_recon` | conjugate-gradient iterative reconstruction |
+| `master_summary` | one table and dashboard from all experiment CSVs |
+
+Each experiment takes `--quick` (small phantom, script test only), `--plot-only` and `--out-dir` (default `final_results/`).
 
 Outputs (`*.seq`, signals, CSVs, PNGs, `final_results/`) are generated by the scripts and are not tracked.

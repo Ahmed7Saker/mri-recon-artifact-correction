@@ -1,7 +1,7 @@
 """FINAL RESULT 5 (phase C): do corrections make radial and spiral as robust as uncorrected Cartesian?
 
 Builds the table and plots from step6_results.csv and step6_images.npz (no new simulation).
-Run step6_corrections.py first, then:   python final_result5.py
+Run step6_corrections.py first, then:   python -m steps.final_result5
 
 Saves in final_results/:
     result5_table.csv          every reconstruction: uncorrected, each correction method, oracle

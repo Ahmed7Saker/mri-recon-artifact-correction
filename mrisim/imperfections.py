@@ -83,23 +83,6 @@ def slew_limit(s_max_Tms):
     return f
 
 
-def amp_limit(g_max_mTm):
-    """Hardware gradient amplitude limit per axis [mT/m]."""
-    g_lim = g_max_mTm * 1e-3 * GAMMA_BAR                        # [Hz/m]
-    def f(t, G):
-        return np.clip(G, -g_lim, g_lim)
-    return f
-
-
-def hw_limit(g_max_mTm, s_max_Tms):
-    """Combined hardware amplitude + slew-rate limit."""
-    clip = amp_limit(g_max_mTm)
-    slew = slew_limit(s_max_Tms)
-    def f(t, G):
-        return slew(t, clip(t, G))
-    return f
-
-
 def actual_trajectory(seq_file, t_adc, t_exc, distortion=None):
     """k at every ADC sample after applying `distortion` to the gradients (None = nominal)."""
     t, G = fine_waveforms(seq_file)

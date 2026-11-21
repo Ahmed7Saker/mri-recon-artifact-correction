@@ -3,7 +3,7 @@
    time-optimal spiral (20 interleaves, 1.25x FOV support) -> same Bloch simulation -> 3 density compensations
    x the step-2 gridding -> image, with checks and a comparison with the ground truth.
 
-Run:  python step3_spiral.py
+Run:  python -m steps.step3_spiral
 """
 import time
 import numpy as np

@@ -7,8 +7,8 @@ For each design: image error vs the ground truth for both modes, the pdg-vs-iso 
 tissue intensity bias (WM, GM, CSF), simulation time of each mode, and our own engine as a reference.
 
 Run (GPU strongly recommended; iso is slow on CPU):
-    python step4c_iso_vs_pdg.py
-    python step4c_iso_vs_pdg.py --quick       small phantom (128 x 128 spins), only to test the script
+    python -m steps.step4c_iso_vs_pdg
+    python -m steps.step4c_iso_vs_pdg --quick       small phantom (128 x 128 spins), only to test the script
 Saves step4c_iso_vs_pdg.csv and in final_results/: result4_iso_vs_pdg.png, result4_iso_vs_pdg_images.png
 """
 import argparse

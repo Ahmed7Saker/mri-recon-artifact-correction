@@ -5,10 +5,10 @@ For each design, under identical conditions (same phantom, FOV, matrix, TR, flip
   | PSF width (FWHM of a single white-matter spin) | cross-check against our own PyTorch engine.
 
 Run (Colab: Runtime > Change runtime type > GPU for the GPU columns):
-    python step4_compare.py                    MRzero PDG on the GPU
-    python step4_compare.py --devices cpu cuda benchmark: also on the CPU (slow; fills the CPU-vs-GPU sheet)
-    python step4_compare.py --mode iso         MRzero isochromat sim with perfect spoiling (slower)
-    python step4_compare.py --no-crosscheck    skip the comparison with our own engine
+    python -m steps.step4_compare                    MRzero PDG on the GPU
+    python -m steps.step4_compare --devices cpu cuda benchmark: also on the CPU (slow; fills the CPU-vs-GPU sheet)
+    python -m steps.step4_compare --mode iso         MRzero isochromat sim with perfect spoiling (slower)
+    python -m steps.step4_compare --no-crosscheck    skip the comparison with our own engine
 
 Outputs:
     step4_comparison.csv   one row per design (the Phase A table)

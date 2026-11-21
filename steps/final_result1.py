@@ -1,7 +1,7 @@
 """FINAL RESULT 1: the three designs against the ground truth, with perfect spoiling and with real spoiling.
 
 Builds the final table and plots from step4b_pdg_vs_truth.csv (no new simulation).
-Run step4b_pdg_vs_truth.py first, then:   python final_result1.py
+Run step4b_pdg_vs_truth.py first, then:   python -m steps.final_result1
 
 Saves in final_results/:
     result1_table.csv          6 rows: 3 designs x {perfect spoiling, real spoiling (MRzero PDG)}

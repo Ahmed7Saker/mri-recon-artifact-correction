@@ -13,7 +13,7 @@ Experiments:
   slew_hw      hardware slew limit 135, 125, 110, 100 T/m/s (sequences are designed for 150)
   spiral_redesign  spiral designed honestly for max slew 50, 100, 150, 200 T/m/s (no imperfection)
 
-Run:  python step5_imperfections.py          (about 30-40 min on CPU, a few minutes on a GPU)
+Run:  python -m steps.step5_imperfections          (about 30-40 min on CPU, a few minutes on a GPU)
 Results are appended to step5_results.csv as they finish; re-running skips finished rows (safe to resume).
 Example images are stored in step5_images.npz for final_result2.py.
 """

@@ -20,7 +20,8 @@ import matplotlib.pyplot as plt
 from mrisim.config import CFG
 from mrisim import phantom, sequences, seq_io, bloch, recon, dcf
 from mrisim.gridding import KBGridder
-from mrisim.metrics import scaled, nrmse, ssim, psnr
+from experiments.ext import recon as xrecon, phantom as xphantom, bloch_offres as xbloch
+from experiments.ext.metrics import scaled, nrmse, ssim, psnr
 
 COL = {"cartesian": "#2a78d6", "radial": "#eb6834", "spiral": "#1baf7a"}
 MARK = {"cartesian": "o", "radial": "s", "spiral": "^"}
@@ -49,7 +50,7 @@ def run_experiments(cfg, out_dir):
     }
 
     rows, images = [], {}
-    images["b0_map_norm"] = phantom.downsample_map(cfg, phantom.smooth_off_resonance_map(cfg, pd, peak_hz=1.0))
+    images["b0_map_norm"] = xphantom.downsample_map(cfg, xphantom.smooth_off_resonance_map(cfg, pd, peak_hz=1.0))
 
     for design, seq_file in designs.items():
         k, t_adc, t_exc, flips, TE = seq_io.read_for_simulation(seq_file)
@@ -61,13 +62,13 @@ def run_experiments(cfg, out_dir):
         w = None if design == "cartesian" else dcf.pipe_menon(g)
 
         for hz in PEAK_HZS:
-            df_map = phantom.smooth_off_resonance_map(cfg, pd, peak_hz=hz)
+            df_map = xphantom.smooth_off_resonance_map(cfg, pd, peak_hz=hz)
             df_spins = df_map[keep] if hz > 0 else None
-            df_img = phantom.downsample_map(cfg, df_map)
-            sig = bloch.simulate(pos, PD, T1, T2, k, t_adc, t_exc, flips, df=df_spins).numpy()
+            df_img = xphantom.downsample_map(cfg, df_map)
+            sig = xbloch.simulate(pos, PD, T1, T2, k, t_adc, t_exc, flips, df=df_spins).numpy()
 
             img_unc = recon.cartesian_ifft(sig, cfg)[0] if design == "cartesian" else g.recon(sig, w)
-            img_cor = recon.b0_corrected_recon(
+            img_cor = xrecon.b0_corrected_recon(
                 None if design == "cartesian" else k, sig, w, t_since, df_img, cfg, n_bins=13, gridder=g
             )
 

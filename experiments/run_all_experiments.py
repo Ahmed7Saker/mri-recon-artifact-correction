@@ -1,4 +1,7 @@
-"""Unified runner for all experiments (Exp A-H), optional original steps (1-6), and master summary."""
+"""Unified runner for all experiments (Exp A-H), optional original steps (1-6), and master summary.
+
+Run from the repository root:   python -m experiments.run_all_experiments [--quick] [--include-steps]
+"""
 import argparse
 import subprocess
 import sys
@@ -40,14 +43,14 @@ def main():
     if args.include_steps and not args.plot_only:
         for script in STEP_SCRIPTS:
             print(f"=== Running {script} ===")
-            cmd = [sys.executable, script]
+            cmd = [sys.executable, "-m", "steps." + script[:-3]]
             if script == "step6_corrections.py" and args.quick:
                 cmd.append("--quick")
             subprocess.run(cmd, check=True)
 
     for script in EXP_SCRIPTS:
         print(f"=== Running {script} ===")
-        cmd = [sys.executable, script, "--out-dir", args.out_dir]
+        cmd = [sys.executable, "-m", "experiments." + script[:-3], "--out-dir", args.out_dir]
         if script != "exp_g_waveforms.py":
             if args.quick:
                 cmd.append("--quick")
@@ -56,7 +59,7 @@ def main():
         subprocess.run(cmd, check=True)
 
     print("=== Running master_summary.py ===")
-    subprocess.run([sys.executable, "master_summary.py", "--out-dir", args.out_dir], check=True)
+    subprocess.run([sys.executable, "-m", "experiments.master_summary", "--out-dir", args.out_dir], check=True)
 
 
 if __name__ == "__main__":

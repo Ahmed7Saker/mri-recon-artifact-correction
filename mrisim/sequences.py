@@ -3,28 +3,31 @@ import numpy as np
 import pypulseq as pp
 
 
+class TRTooShortError(ValueError):
+    """One TR's blocks take longer than cfg.TR. min_tr is the shortest TR that fits [s]."""
+
+    def __init__(self, used, cfg):
+        self.min_tr = float(np.ceil(used / cfg.grad_raster - 1e-9) * cfg.grad_raster)
+        super().__init__(f"the blocks of one TR take {used * 1e3:.2f} ms, longer than TR = {cfg.TR * 1e3:.2f} ms. "
+                         f"Use a TR of at least {self.min_tr * 1e3:.2f} ms (the TR is never stretched silently).")
+
+
+def _pad_to_tr(seq, cfg, used):
+    """Fill the rest of the TR with a delay block; stop if the TR's blocks do not fit."""
+    delay = round((cfg.TR - used) / cfg.grad_raster) * cfg.grad_raster
+    if delay < 0:
+        raise TRTooShortError(used, cfg)
+    if delay > 0:
+        seq.add_block(pp.make_delay(delay))
+
+
 def system_limits(cfg):
     return pp.Opts(max_grad=cfg.max_grad, grad_unit="mT/m", max_slew=cfg.max_slew, slew_unit="T/m/s",
                    grad_raster_time=cfg.grad_raster, rf_raster_time=1e-6,
                    rf_ringdown_time=20e-6, rf_dead_time=100e-6, adc_dead_time=10e-6)
 
 
-def undersample_lines(N, n_lines, center_frac=0.25):
-    """Sorted phase-encode indices (0..N-1) keeping a dense central band + uniform outer lines."""
-    if n_lines >= N:
-        return np.arange(N, dtype=int)
-    n_center = max(2, int(round(n_lines * center_frac)))
-    c_start = (N - n_center) // 2
-    center = set(range(c_start, c_start + n_center))
-    rem = n_lines - len(center)
-    outer_pool = [i for i in range(N) if i not in center]
-    if rem > 0 and outer_pool:
-        pick = np.linspace(0, len(outer_pool) - 1, rem, dtype=int)
-        center.update(outer_pool[j] for j in pick)
-    return np.array(sorted(center), dtype=int)
-
-
-def cartesian_gre(cfg, fname="cartesian.seq", line_indices=None):
+def cartesian_gre(cfg, fname="cartesian.seq"):
     """2D Cartesian spoiled GRE: one phase-encode line per TR, dummy pulses first."""
     system = system_limits(cfg)
     seq = pp.Sequence(system)
@@ -40,24 +43,21 @@ def cartesian_gre(cfg, fname="cartesian.seq", line_indices=None):
     gx_spoil = pp.make_trapezoid("x", area=2 * N * dk, system=system)
     pe_areas = (np.arange(N) - N / 2) * dk                    # ky from -kmax to kmax - dk
     pe_time = pp.calc_duration(pp.make_trapezoid("y", area=pe_areas[0], system=system))
-    lines = np.arange(N, dtype=int) if line_indices is None else np.asarray(line_indices, dtype=int)
 
     rf_phase, rf_inc = 0.0, 0.0
-    for idx in range(-cfg.n_dummy, len(lines)):
+    for line in range(-cfg.n_dummy, N):
         rf.phase_offset = adc.phase_offset = np.deg2rad(rf_phase)      # RF spoiling (117 deg)
         rf_inc = (rf_inc + 117) % 360
         rf_phase = (rf_phase + rf_inc) % 360
-        area = pe_areas[lines[idx]] if idx >= 0 else 0.0
+        area = pe_areas[line] if line >= 0 else 0.0
         gy = pp.make_trapezoid("y", area=area, duration=pe_time, system=system)
         gy_rew = pp.make_trapezoid("y", area=-area, duration=pe_time, system=system)
 
-        blocks = [(rf,), (gx_pre, gy), (gx, adc) if idx >= 0 else (gx,), (gx_spoil, gy_rew)]
+        blocks = [(rf,), (gx_pre, gy), (gx, adc) if line >= 0 else (gx,), (gx_spoil, gy_rew)]
         for b in blocks:                                                 # dummies have no ADC
             seq.add_block(*b)
         used = sum(pp.calc_duration(*b) for b in blocks)
-        tr_delay = round((cfg.TR - used) / cfg.grad_raster) * cfg.grad_raster
-        if tr_delay > 0:
-            seq.add_block(pp.make_delay(tr_delay))
+        _pad_to_tr(seq, cfg, used)
 
     ok, err = seq.check_timing()
     if not ok:
@@ -100,9 +100,7 @@ def radial_gre(cfg, n_spokes=201, fname="radial.seq", adc_shift=0.0):
         for b in blocks:
             seq.add_block(*b)
         used = sum(pp.calc_duration(*b) for b in blocks)
-        tr_delay = round((cfg.TR - used) / cfg.grad_raster) * cfg.grad_raster
-        if tr_delay > 0:
-            seq.add_block(pp.make_delay(tr_delay))
+        _pad_to_tr(seq, cfg, used)
 
     ok, err = seq.check_timing()
     if not ok:
@@ -186,9 +184,7 @@ def spiral_gre(cfg, n_interleaves=16, fov_os=1.0, fname="spiral.seq"):
         for b in blocks:
             seq.add_block(*b)
         used = sum(pp.calc_duration(*b) for b in blocks)
-        tr_delay = round((cfg.TR - used) / cfg.grad_raster) * cfg.grad_raster
-        if tr_delay > 0:
-            seq.add_block(pp.make_delay(tr_delay))
+        _pad_to_tr(seq, cfg, used)
 
     ok, err = seq.check_timing()
     if not ok:

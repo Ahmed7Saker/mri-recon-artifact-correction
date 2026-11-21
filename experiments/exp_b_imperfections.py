@@ -28,7 +28,8 @@ import matplotlib.pyplot as plt
 from mrisim.config import CFG
 from mrisim import phantom, sequences, seq_io, bloch, recon, dcf, imperfections as imp, corrections as cor
 from mrisim.gridding import KBGridder
-from mrisim.metrics import scaled, nrmse, ssim
+from experiments.ext import imperfections as ximp
+from experiments.ext.metrics import scaled, nrmse, ssim
 
 COL = {"cartesian": "#2a78d6", "radial": "#eb6834", "spiral": "#1baf7a"}
 SURFACE, INK, INK2, GRID = "#fcfcfb", "#0b0b0b", "#52514e", "#e4e3df"
@@ -140,7 +141,7 @@ def run_experiments(cfg, out_dir):
             record("eddy_alpha", a_pct, "%", "ideal", img_ideal)
 
         # ---- 3. Hardware limits: tight (Gmax, Smax) vs. redesigned slower trajectory
-        k_hw = imp.actual_trajectory(seq_file, t_adc, t_exc, imp.hw_limit(*HW_TIGHT))
+        k_hw = imp.actual_trajectory(seq_file, t_adc, t_exc, ximp.hw_limit(*HW_TIGHT))
         sig_hw = bloch.simulate(pos, PD, T1, T2, k_hw, t_adc, t_exc, flips).numpy()
         a_hw_unc = record("hw_limit", 1, "tight", "uncorrected",
                           recon_with_k(design, None if design == "cartesian" else k_nom, sig_hw, cfg))
