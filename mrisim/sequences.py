@@ -55,7 +55,9 @@ def cartesian_gre(cfg, fname="cartesian.seq", line_indices=None):
         for b in blocks:                                                 # dummies have no ADC
             seq.add_block(*b)
         used = sum(pp.calc_duration(*b) for b in blocks)
-        seq.add_block(pp.make_delay(round((cfg.TR - used) / cfg.grad_raster) * cfg.grad_raster))
+        tr_delay = round((cfg.TR - used) / cfg.grad_raster) * cfg.grad_raster
+        if tr_delay > 0:
+            seq.add_block(pp.make_delay(tr_delay))
 
     ok, err = seq.check_timing()
     if not ok:
@@ -98,7 +100,9 @@ def radial_gre(cfg, n_spokes=201, fname="radial.seq", adc_shift=0.0):
         for b in blocks:
             seq.add_block(*b)
         used = sum(pp.calc_duration(*b) for b in blocks)
-        seq.add_block(pp.make_delay(round((cfg.TR - used) / cfg.grad_raster) * cfg.grad_raster))
+        tr_delay = round((cfg.TR - used) / cfg.grad_raster) * cfg.grad_raster
+        if tr_delay > 0:
+            seq.add_block(pp.make_delay(tr_delay))
 
     ok, err = seq.check_timing()
     if not ok:
@@ -182,7 +186,9 @@ def spiral_gre(cfg, n_interleaves=16, fov_os=1.0, fname="spiral.seq"):
         for b in blocks:
             seq.add_block(*b)
         used = sum(pp.calc_duration(*b) for b in blocks)
-        seq.add_block(pp.make_delay(round((cfg.TR - used) / cfg.grad_raster) * cfg.grad_raster))
+        tr_delay = round((cfg.TR - used) / cfg.grad_raster) * cfg.grad_raster
+        if tr_delay > 0:
+            seq.add_block(pp.make_delay(tr_delay))
 
     ok, err = seq.check_timing()
     if not ok:

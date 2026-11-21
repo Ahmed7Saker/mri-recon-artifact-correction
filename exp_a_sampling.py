@@ -99,10 +99,11 @@ def run_experiments(cfg, out_dir):
         sig = bloch.simulate(pos, PD, T1, T2, k, t_adc, t_exc, flips).numpy()
         g = KBGridder(k, cfg)
         a = scaled(g.recon(sig, dcf.pipe_menon(g)), truth)
+        actual_tr = float(np.median(np.diff(t_exc))) if len(t_exc) > 1 else cfg.TR
         rows.append(dict(
             design="spiral", param_name="interleaves", param_val=n_int,
             total_samples=len(t_adc), readout_ms=round(float(info["readout_ms"]), 3),
-            total_scan_s=round(n_int * cfg.TR, 3),
+            total_scan_s=round(n_int * actual_tr, 3),
             nrmse_pct=round(nrmse(a, truth) * 100, 3),
             ssim=round(ssim(a, truth), 4),
             psnr_db=round(psnr(a, truth), 2),
