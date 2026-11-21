@@ -106,8 +106,8 @@ def run_experiments(cfg, out_dir):
             elif design == "radial":
                 tau_hat, _ = cor.radial_delay_phase_slope(sig, k_nom, t_adc, 201, cfg.fov)
             else:
-                found = cor.autofocus(tt.delayed, sig, cfg, 0.0, 40e-6, n_coarse=21, n_fine=15)
-                tau_hat = found["entropy"]
+                found = cor.autofocus(tt.delayed, sig, cfg, 0.0, 40e-6, n_coarse=41, n_fine=15)
+                tau_hat = found["consistency"]
             a_cor = record("delay", us, "us", "corrected",
                            recon_with_k(design, tt.delayed(tau_hat), sig, cfg))
             record("delay", us, "us", "ideal", img_ideal)
