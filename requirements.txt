@@ -1,0 +1,10 @@
+# tested versions (Python 3.13). On Colab only the first three need installing.
+pypulseq==1.5.0.post1
+MRzeroCore==1.6.0
+sigpy==0.1.27
+torch>=2.2
+numpy>=1.26
+scipy>=1.12
+scikit-image>=0.22
+matplotlib>=3.8
+openpyxl>=3.1
