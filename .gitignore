@@ -17,3 +17,6 @@ __pycache__/
 .ipynb_checkpoints/
 /step6_results.csv
 /step6_images.npz
+/report_1_architecture_and_codebase.md
+/report_2_experiments_results_and_conclusions.md
+/*.zip
