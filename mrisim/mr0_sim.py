@@ -49,15 +49,19 @@ def point_data(T1, T2, PD=1.0):
 
 
 def available_devices():
-    return ["cpu", "cuda"] if torch.cuda.is_available() else ["cpu"]
+    """The GPU (the project runs CUDA-only; see mrisim.device). ["cpu"] only when MRISIM_ALLOW_CPU=1."""
+    from mrisim.device import get_device
+    return [get_device()]
 
 
-def simulate(seq_file, data, device="cpu", mode="pdg"):
+def simulate(seq_file, data, device=None, mode="pdg"):
     """Run one .seq file. Returns (complex signal as numpy, {"graph_s", "execute_s", "total_s"}).
 
     graph_s   : building the phase distribution graph (always on CPU; 0 for mode="iso")
     execute_s : the simulation itself, on `device`
     """
+    if device is None:
+        device = available_devices()[0]
     seq0 = mr0.Sequence.import_file(seq_file)
     t = {"graph_s": 0.0}
     if mode == "pdg":

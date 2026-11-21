@@ -5,9 +5,9 @@ For each design, under identical conditions (same phantom, FOV, matrix, TR, flip
   | PSF width (FWHM of a single white-matter spin) | cross-check against our own PyTorch engine.
 
 Run (Colab: Runtime > Change runtime type > GPU for the GPU columns):
-    python step4_compare.py                    MRzero PDG on every available device (CPU, and GPU if present)
+    python step4_compare.py                    MRzero PDG on the GPU
+    python step4_compare.py --devices cpu cuda benchmark: also on the CPU (slow; fills the CPU-vs-GPU sheet)
     python step4_compare.py --mode iso         MRzero isochromat sim with perfect spoiling (slower)
-    python step4_compare.py --devices cpu      CPU only
     python step4_compare.py --no-crosscheck    skip the comparison with our own engine
 
 Outputs:
@@ -38,7 +38,7 @@ ap.add_argument("--mode", choices=["pdg", "iso"], default="pdg")
 ap.add_argument("--devices", nargs="+", choices=["cpu", "cuda"], default=mr0_sim.available_devices())
 ap.add_argument("--no-crosscheck", action="store_true")
 args = ap.parse_args()
-devices = [d for d in args.devices if d in mr0_sim.available_devices()]
+devices = [d for d in args.devices if d == "cpu" or d in mr0_sim.available_devices()]
 MAIN = "cuda" if "cuda" in devices else "cpu"          # images come from the fastest device
 print(f"MRzero mode: {args.mode} | devices: {devices} | images from: {MAIN}")
 

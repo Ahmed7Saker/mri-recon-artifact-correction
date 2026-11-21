@@ -4,17 +4,22 @@ Between RF pulses the Bloch equation has a closed-form solution, so each TR is:
   1) RF pulse:  Mxy = Mz * sin(a),   Mz = Mz * cos(a)
   2) Readout:   s(t) = sum over spins of Mxy * exp(-t/T2) * exp(-i 2 pi k(t).r)
   3) Spoiling:  Mxy -> 0, then Mz recovers towards PD with T1 until the next pulse.
+
+GPU layout: steps 1 and 3 touch one number per spin, so they are run for every pulse first and the
+transverse magnetisation after each pulse is stored (pulses x spins, a few tens of MB). Step 2, the
+expensive part, then runs for ALL samples of ALL TRs together, in batches sized to the free GPU memory,
+instead of one small batch per TR.
 """
 import numpy as np
 import torch
 
-# A100/H100 GPUs can run float32 matrix products in reduced precision (TF32, ~3 decimal digits).
-# The phase 2*pi*k.r reaches ~200 rad here, so TF32 would add ~0.2 rad phase errors. Keep full precision.
-torch.backends.cuda.matmul.allow_tf32 = False
-torch.backends.cudnn.allow_tf32 = False
+from mrisim.device import get_device, free_gpu_bytes
+
+BYTES_PER_ENTRY = 40          # working memory per (sample, spin) pair in one batch: weights, phase, complex
 
 
-def simulate(pos, PD, T1, T2, k_adc, t_adc, t_exc, flips, device=None, chunk=4096):
+@torch.inference_mode()
+def simulate(pos, PD, T1, T2, k_adc, t_adc, t_exc, flips, device=None, batch=None):
     """
     pos   : (n_spins, 2) spin positions [m]
     PD, T1, T2 : (n_spins,) proton density, T1 [s], T2 [s]
@@ -22,30 +27,39 @@ def simulate(pos, PD, T1, T2, k_adc, t_adc, t_exc, flips, device=None, chunk=409
     t_adc : (n_samples,) time of every ADC sample [s]
     t_exc : (n_pulses,) time of every excitation [s]
     flips : (n_pulses,) flip angle of every excitation [rad]
-    returns the complex signal, one value per ADC sample (n_samples,)
+    device: "cuda" / "cpu" (default: the GPU, see mrisim.device)
+    batch : samples per batch (default: as many as fit in about half of the free GPU memory)
+    returns the complex signal, one value per ADC sample, as a CPU tensor (n_samples,)
     """
-    device = device or ("cuda" if torch.cuda.is_available() else "cpu")
+    device = device or get_device()
     f32 = dict(dtype=torch.float32, device=device)
     pos, PD, T1, T2 = (torch.as_tensor(np.asarray(a), **f32) for a in (pos, PD, T1, T2))
     k_adc = torch.as_tensor(np.asarray(k_adc), **f32)
     t_adc, t_exc, flips = np.asarray(t_adc), np.asarray(t_exc), np.asarray(flips)
+    n_spins = pos.shape[0]
 
-    tr_of_sample = np.searchsorted(t_exc, t_adc, side="right") - 1   # which pulse each sample follows
-    signal = torch.zeros(len(t_adc), dtype=torch.complex64, device=device)
-
+    # ---- steps 1 + 3 for every pulse: transverse magnetisation right after each pulse
+    Mxy_after = torch.empty((len(t_exc), n_spins), **f32)
     Mz = PD.clone()
     for i in range(len(t_exc)):
-        Mxy = Mz * np.sin(flips[i])                                     # 1) RF pulse
+        Mxy_after[i] = Mz * np.sin(flips[i])
         Mz = Mz * np.cos(flips[i])
-
-        idx = np.nonzero(tr_of_sample == i)[0]                          # 2) readout of this TR
-        for c in range(0, len(idx), chunk):
-            sel = idx[c:c + chunk]
-            t = torch.as_tensor(t_adc[sel] - t_exc[i], **f32)            # time since the pulse
-            phase = -2 * np.pi * (k_adc[sel] @ pos.T)                    # (samples, spins)
-            weight = Mxy * torch.exp(-t[:, None] / T2)                    # T2 decay
-            signal[sel] = torch.sum(weight * torch.exp(1j * phase), dim=1)
-
-        dt = t_exc[i + 1] - t_exc[i] if i + 1 < len(t_exc) else 0.0      # 3) spoil + T1 recovery
+        dt = t_exc[i + 1] - t_exc[i] if i + 1 < len(t_exc) else 0.0
         Mz = PD + (Mz - PD) * torch.exp(-dt / T1)
+
+    # ---- step 2 for all samples at once, in large batches
+    pulse = np.searchsorted(t_exc, t_adc, side="right") - 1          # the pulse each sample follows
+    t_since = torch.as_tensor(t_adc - t_exc[pulse], **f32)
+    pulse = torch.as_tensor(pulse, device=device)
+    if batch is None:
+        free = free_gpu_bytes(device)
+        batch = 4096 if free is None else max(256, int(0.5 * free / (BYTES_PER_ENTRY * n_spins)))
+    two_pi_pos = 2 * np.pi * pos.T
+    rate2 = 1.0 / T2
+    signal = torch.empty(len(t_adc), dtype=torch.complex64, device=device)
+    for a in range(0, len(t_adc), batch):
+        b = min(a + batch, len(t_adc))
+        weight = Mxy_after[pulse[a:b]] * torch.exp(-t_since[a:b, None] * rate2)   # (batch, spins)
+        phase = -(k_adc[a:b] @ two_pi_pos)                                        # (batch, spins)
+        signal[a:b] = torch.complex((weight * torch.cos(phase)).sum(1), (weight * torch.sin(phase)).sum(1))
     return signal.cpu()

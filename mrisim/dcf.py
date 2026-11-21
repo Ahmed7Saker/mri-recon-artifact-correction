@@ -36,6 +36,12 @@ def voronoi(k, guard_step):
 
 
 def pipe_menon(gridder, n_iter=25):
+    if hasattr(gridder, "pipe_menon"):                 # runs on the gridder's device (GPU)
+        return gridder.pipe_menon(n_iter)
+    return _pipe_menon_numpy(gridder, n_iter)
+
+
+def _pipe_menon_numpy(gridder, n_iter=25):
     """Iterative DCF (Pipe & Menon 1999): repeat w <- w / (A A^T w) until the gridded density is flat.
 
     A A^T w is "grid the weights, then read them back": it measures how crowded each sample's

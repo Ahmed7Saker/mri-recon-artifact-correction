@@ -15,3 +15,5 @@ __pycache__/
 /final_results/
 /results.zip
 .ipynb_checkpoints/
+/step6_results.csv
+/step6_images.npz
