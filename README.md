@@ -43,6 +43,7 @@ imperfections (delay, eddy currents, slew limits) are then added to measure how 
 | `mrisim/imperfections.py` | gradients on a 1 us grid; delay, eddy-current and slew-limit models; actual trajectory |
 | `data/subject05.npz` | BrainWeb phantom (from the MRzero-Core repository) |
 | `runs/` | saved result tables of earlier runs (used by `final_result3.py`) |
+| `results/2026-11-20_session/` | reference results of the development session: final results 1-3, step figures, phase B data |
 | `notebooks/run_on_colab.ipynb` | the Colab notebook |
 
 ## Steps

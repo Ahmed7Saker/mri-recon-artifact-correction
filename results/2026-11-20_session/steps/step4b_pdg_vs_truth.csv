@@ -1,0 +1,4 @@
+design,truth,nrmse_ideal_pct,nrmse_pdg_pct,ssim_ideal,ssim_pdg,signal_change_pdg_vs_ideal_pct,WM_ideal_vs_truth_pct,WM_pdg_vs_truth_pct,GM_ideal_vs_truth_pct,GM_pdg_vs_truth_pct,CSF_ideal_vs_truth_pct,CSF_pdg_vs_truth_pct
+cartesian,square,0.15,4.14,1.0,0.946,4.14,-0.05,-2.27,0.01,-4.02,0.41,3.01
+radial,disk,0.5,0.66,0.996,0.99,0.38,-0.07,-0.13,0.01,-0.12,0.54,0.39
+spiral,disk,1.14,2.75,0.977,0.819,0.94,-0.52,-0.96,0.14,-0.75,3.13,2.84
