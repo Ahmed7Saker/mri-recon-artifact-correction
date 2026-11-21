@@ -12,16 +12,22 @@ Saves in final_results/:
 """
 import csv
 import os
-import shutil
 import numpy as np
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.colors import TwoSlopeNorm
 
+from mrisim.config import CFG
+from mrisim.quality import reference_truths, psnr_from_nrmse
+
 os.makedirs("final_results", exist_ok=True)
-shutil.copy("step6_results.csv", "final_results/result5_table.csv")
 rows = list(csv.DictReader(open("step6_results.csv")))
+T = reference_truths(CFG)                                     # PSNR from the NRMSE and the same truth
+for r in rows:
+    r["psnr_db"] = round(psnr_from_nrmse(r["nrmse_pct"], T[f"{r['design']}|{'square' if r['design'] == 'cartesian' else 'disk'}"]), 2)
+with open("final_results/result5_table.csv", "w", newline="") as fh:
+    wr = csv.DictWriter(fh, fieldnames=list(rows[0].keys())); wr.writeheader(); wr.writerows(rows)
 for r in rows:
     for c in ("severity", "nrmse_pct"):
         r[c] = float(r[c])

@@ -6,6 +6,7 @@
 Run:  python -m steps.step2_radial        (run step1_cartesian.py first: check A reuses its signal)
 """
 import os
+import csv
 import time
 import numpy as np
 import matplotlib
@@ -18,6 +19,7 @@ from skimage.metrics import structural_similarity
 from mrisim.config import CFG
 from mrisim import phantom, sequences, seq_io, bloch, recon, dcf
 from mrisim.gridding import KBGridder
+from mrisim.quality import psnr_db
 
 cfg, N_SPOKES = CFG, 201
 STEP = cfg.dk / cfg.readout_os                       # sample spacing along a spoke [1/m]
@@ -80,9 +82,11 @@ ref = np.abs(img_sigpy)
 print(f"   B  radial: our gridding vs SigPy NUFFT        NRMSE {nrmse(scaled(images['pipe-menon'], ref), ref) * 100:.3f} %")
 # C: the real test of a DCF: after gridding, the weighted sample density must be flat (= 1 everywhere)
 r = np.linalg.norm(k, axis=1)
+flatness = {}
 for name, w in weights.items():
     D = gridder.interp(gridder.grid(w))
     D = D / np.median(D[(r > 50) & (r < 200)])
+    flatness[name] = dict(flat_centre=round(float(np.median(D[r < 2])), 3), flat_edge=round(float(np.median(D[r > 280])), 3))
     print(f"   C  density flatness, {name:<11} centre (|k|<2) {np.median(D[r < 2]):.3f}   "
           f"edge (|k|>280) {np.median(D[r > 280]):.3f}   (ideal 1.000)")
 # info: SigPy's own Pipe-Menon (default settings) inside SigPy's NUFFT, for reference
@@ -93,14 +97,21 @@ img_sp = sigpy.nufft_adjoint(signal * w_sigpy, coord, (cfg.N, cfg.N))
 gt_square = phantom.ground_truth(cfg, pd, t1, t2, TE, "square")   # same reference as Cartesian
 gt_disk = phantom.ground_truth(cfg, pd, t1, t2, TE, "disk")       # what a disk of k-space can give
 print("[6 vs truth]   DCF          vs square truth (NRMSE, SSIM)   vs disk truth (NRMSE, SSIM)")
-results = {}
+results, dcf_rows = {}, []
 for name, img in images.items():
     a, b = scaled(img, gt_square), scaled(img, gt_disk)
     results[name] = a
+    dcf_rows.append(dict(dcf=name, nrmse_square_pct=round(nrmse(a, gt_square) * 100, 3),
+                         ssim_square=round(structural_similarity(gt_square, a, data_range=gt_square.max()), 4),
+                         nrmse_disk_pct=round(nrmse(b, gt_disk) * 100, 3),
+                         ssim_disk=round(structural_similarity(gt_disk, b, data_range=gt_disk.max()), 4),
+                         psnr_disk_db=round(psnr_db(b, gt_disk), 2), **flatness[name]))
     print(f"               {name:<11}  {nrmse(a, gt_square) * 100:6.2f} %  "
           f"{structural_similarity(gt_square, a, data_range=gt_square.max()):.3f}"
           f"              {nrmse(b, gt_disk) * 100:6.2f} %  "
           f"{structural_similarity(gt_disk, b, data_range=gt_disk.max()):.3f}")
+with open("step2_dcf.csv", "w", newline="") as f:                  # DCF comparison, for final_summary
+    wr = csv.DictWriter(f, fieldnames=list(dcf_rows[0].keys())); wr.writeheader(); wr.writerows(dcf_rows)
 b = scaled(img_sp, gt_disk)
 print(f"               (info) SigPy NUFFT + SigPy default Pipe-Menon: {nrmse(b, gt_disk) * 100:.2f} % vs disk truth")
 

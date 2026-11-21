@@ -11,6 +11,10 @@ Estimators
                                spoke's projection by exp(-i 2 pi d x): a linear phase ramp; its slope gives d.
     autofocus                : try candidate values, reconstruct, score each image by three criteria
                                (entropy, gradient energy, data consistency); see autofocus().
+
+B0 off-resonance (step 7, bonus)
+    b0_frequency_segmented   : with a known field map, reconstruct at several demodulation frequencies and
+                               let every pixel take the image made at its own off-resonance.
 """
 import numpy as np
 from scipy.signal import lfilter
@@ -134,3 +138,29 @@ def radial_delay_phase_slope(signal, k_nominal, t_adc, n_spokes, fov):
     d = -slope / (2 * np.pi)                                       # shift along the spoke [1/m]
     tau_spoke = -d / v
     return float(np.median(tau_spoke)), tau_spoke
+
+
+def b0_frequency_segmented(recon_at, signal, t_since, df_map, step_hz=10.0):
+    """Off-resonance correction with a known field map (multi-frequency reconstruction).
+
+    A spin at off-resonance f gains the phase exp(-i 2 pi f t) during the readout (t = time since its
+    excitation). Multiplying the data by exp(+i 2 pi f t) removes it exactly for every spin at f, so the
+    image reconstructed from that demodulated data is sharp wherever the field map equals f. We do this
+    for frequencies every step_hz across the map's range, then give each pixel the image made at its own
+    frequency (linear interpolation between the two nearest).
+
+    recon_at : function signal -> complex N x N image (Cartesian FFT or gridding)
+    df_map   : (N, N) off-resonance on the reconstruction grid [Hz]
+    """
+    s, t = np.asarray(signal), np.asarray(t_since)
+    lo, hi = float(df_map.min()), float(df_map.max())
+    if hi - lo < 1e-6:
+        return recon_at(s * np.exp(2j * np.pi * lo * t))
+    n = int(np.ceil((hi - lo) / step_hz)) + 1
+    freqs = np.linspace(lo, hi, n)
+    stack = np.stack([recon_at(s * np.exp(2j * np.pi * f * t)) for f in freqs])
+    pos = (df_map - lo) / (freqs[1] - freqs[0])
+    i0 = np.clip(np.floor(pos).astype(int), 0, n - 2)
+    frac = pos - i0
+    ii, jj = np.indices(df_map.shape)
+    return (1 - frac) * stack[i0, ii, jj] + frac * stack[i0 + 1, ii, jj]

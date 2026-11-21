@@ -4,7 +4,7 @@ Builds the final table and plots from step4b_pdg_vs_truth.csv (no new simulation
 Run step4b_pdg_vs_truth.py first, then:   python -m steps.final_result1
 
 Saves in final_results/:
-    result1_table.csv          6 rows: 3 designs x {perfect spoiling, real spoiling (MRzero PDG)}
+    result1_table.csv          6 rows: 3 designs x {perfect spoiling, real spoiling (MRzero PDG)}; NRMSE, SSIM, PSNR
     result1_error.png          NRMSE and SSIM against the ground truth
     result1_tissue_bias.png    mean intensity error per tissue (WM, GM, CSF)
     result1_images.png         copy of the image grid from step 4b
@@ -17,16 +17,21 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
+from mrisim.config import CFG
+from mrisim.quality import reference_truths, psnr_from_nrmse
+
 os.makedirs("final_results", exist_ok=True)
 src = list(csv.DictReader(open("step4b_pdg_vs_truth.csv")))
 
 # ------------------------------------------------------------------ tidy table
 SPOIL = {"ideal": "perfect spoiling (our engine = MRzero iso)", "pdg": "real spoiling (MRzero PDG)"}
+T = reference_truths(CFG)                                     # for PSNR (same truth as the NRMSE)
 rows = []
 for r in src:
     for key, label in SPOIL.items():
         rows.append(dict(design=r["design"], spoiling=label, truth=r["truth"],
                          nrmse_pct=float(r[f"nrmse_{key}_pct"]), ssim=float(r[f"ssim_{key}"]),
+                         psnr_db=round(psnr_from_nrmse(r[f"nrmse_{key}_pct"], T[f"{r['design']}|{r['truth']}"]), 2),
                          WM_bias_pct=float(r[f"WM_{key}_vs_truth_pct"]),
                          GM_bias_pct=float(r[f"GM_{key}_vs_truth_pct"]),
                          CSF_bias_pct=float(r[f"CSF_{key}_vs_truth_pct"])))

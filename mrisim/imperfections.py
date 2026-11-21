@@ -7,6 +7,7 @@ Each distortion is a function  G (n, 2) [Hz/m] -> G_actual (n, 2), applied on th
   delay(tau)                  G(t - tau): the hardware plays every gradient tau seconds late
   eddy([(alpha, tau_e), ...]) G + g_eddy,  g_eddy = -sum alpha * (dG/dt convolved with exp(-t/tau_e))
   slew_limit(s_max)           the amplifier cannot change faster than s_max: it lags behind the demand
+  amp_limit(g_max)            the amplifier cannot exceed g_max per axis: larger demands are clipped
 """
 import numpy as np
 import pypulseq as pp
@@ -80,6 +81,14 @@ def slew_limit(s_max_Tms):
                 col[n] = prev
             out[:, a] = col
         return out
+    return f
+
+
+def amp_limit(g_max_mTm):
+    """Amplifier amplitude limit per axis [mT/m]: every demand above g_max is clipped (lost gradient area)."""
+    g_lim = g_max_mTm * 1e-3 * GAMMA_BAR                       # [Hz/m]
+    def f(t, G):
+        return np.clip(G, -g_lim, g_lim)
     return f
 
 
