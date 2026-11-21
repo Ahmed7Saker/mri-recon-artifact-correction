@@ -19,7 +19,7 @@ BYTES_PER_ENTRY = 40          # working memory per (sample, spin) pair in one ba
 
 
 @torch.inference_mode()
-def simulate(pos, PD, T1, T2, k_adc, t_adc, t_exc, flips, device=None, batch=None):
+def simulate(pos, PD, T1, T2, k_adc, t_adc, t_exc, flips, device=None, batch=None, df=None):
     """
     pos   : (n_spins, 2) spin positions [m]
     PD, T1, T2 : (n_spins,) proton density, T1 [s], T2 [s]
@@ -29,11 +29,13 @@ def simulate(pos, PD, T1, T2, k_adc, t_adc, t_exc, flips, device=None, batch=Non
     flips : (n_pulses,) flip angle of every excitation [rad]
     device: "cuda" / "cpu" (default: the GPU, see mrisim.device)
     batch : samples per batch (default: as many as fit in about half of the free GPU memory)
+    df    : optional (n_spins,) off-resonance frequency [Hz] per spin
     returns the complex signal, one value per ADC sample, as a CPU tensor (n_samples,)
     """
     device = device or get_device()
     f32 = dict(dtype=torch.float32, device=device)
     pos, PD, T1, T2 = (torch.as_tensor(np.asarray(a), **f32) for a in (pos, PD, T1, T2))
+    df_t = torch.as_tensor(np.asarray(df), **f32) if df is not None else None
     k_adc = torch.as_tensor(np.asarray(k_adc), **f32)
     t_adc, t_exc, flips = np.asarray(t_adc), np.asarray(t_exc), np.asarray(flips)
     n_spins = pos.shape[0]
@@ -61,5 +63,7 @@ def simulate(pos, PD, T1, T2, k_adc, t_adc, t_exc, flips, device=None, batch=Non
         b = min(a + batch, len(t_adc))
         weight = Mxy_after[pulse[a:b]] * torch.exp(-t_since[a:b, None] * rate2)   # (batch, spins)
         phase = -(k_adc[a:b] @ two_pi_pos)                                        # (batch, spins)
+        if df_t is not None:
+            phase = phase - 2 * np.pi * t_since[a:b, None] * df_t[None, :]
         signal[a:b] = torch.complex((weight * torch.cos(phase)).sum(1), (weight * torch.sin(phase)).sum(1))
     return signal.cpu()

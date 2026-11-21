@@ -9,7 +9,22 @@ def system_limits(cfg):
                    rf_ringdown_time=20e-6, rf_dead_time=100e-6, adc_dead_time=10e-6)
 
 
-def cartesian_gre(cfg, fname="cartesian.seq"):
+def undersample_lines(N, n_lines, center_frac=0.25):
+    """Sorted phase-encode indices (0..N-1) keeping a dense central band + uniform outer lines."""
+    if n_lines >= N:
+        return np.arange(N, dtype=int)
+    n_center = max(2, int(round(n_lines * center_frac)))
+    c_start = (N - n_center) // 2
+    center = set(range(c_start, c_start + n_center))
+    rem = n_lines - len(center)
+    outer_pool = [i for i in range(N) if i not in center]
+    if rem > 0 and outer_pool:
+        pick = np.linspace(0, len(outer_pool) - 1, rem, dtype=int)
+        center.update(outer_pool[j] for j in pick)
+    return np.array(sorted(center), dtype=int)
+
+
+def cartesian_gre(cfg, fname="cartesian.seq", line_indices=None):
     """2D Cartesian spoiled GRE: one phase-encode line per TR, dummy pulses first."""
     system = system_limits(cfg)
     seq = pp.Sequence(system)
@@ -25,17 +40,18 @@ def cartesian_gre(cfg, fname="cartesian.seq"):
     gx_spoil = pp.make_trapezoid("x", area=2 * N * dk, system=system)
     pe_areas = (np.arange(N) - N / 2) * dk                    # ky from -kmax to kmax - dk
     pe_time = pp.calc_duration(pp.make_trapezoid("y", area=pe_areas[0], system=system))
+    lines = np.arange(N, dtype=int) if line_indices is None else np.asarray(line_indices, dtype=int)
 
     rf_phase, rf_inc = 0.0, 0.0
-    for line in range(-cfg.n_dummy, N):
+    for idx in range(-cfg.n_dummy, len(lines)):
         rf.phase_offset = adc.phase_offset = np.deg2rad(rf_phase)      # RF spoiling (117 deg)
         rf_inc = (rf_inc + 117) % 360
         rf_phase = (rf_phase + rf_inc) % 360
-        area = pe_areas[line] if line >= 0 else 0.0
+        area = pe_areas[lines[idx]] if idx >= 0 else 0.0
         gy = pp.make_trapezoid("y", area=area, duration=pe_time, system=system)
         gy_rew = pp.make_trapezoid("y", area=-area, duration=pe_time, system=system)
 
-        blocks = [(rf,), (gx_pre, gy), (gx, adc) if line >= 0 else (gx,), (gx_spoil, gy_rew)]
+        blocks = [(rf,), (gx_pre, gy), (gx, adc) if idx >= 0 else (gx,), (gx_spoil, gy_rew)]
         for b in blocks:                                                 # dummies have no ADC
             seq.add_block(*b)
         used = sum(pp.calc_duration(*b) for b in blocks)
