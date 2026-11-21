@@ -77,3 +77,10 @@ def smooth_off_resonance_map(cfg, pd, peak_hz=50.0):
         return np.zeros((cfg.sim_N, cfg.sim_N), dtype=np.float64)
     scale = np.max(np.abs(raw[mask]))
     return raw * (peak_hz / scale) if scale > 0 else np.zeros_like(raw)
+
+
+def downsample_map(cfg, arr):
+    """Resample a (sim_N, sim_N) map to the reconstruction grid (N, N)."""
+    if arr.shape == (cfg.N, cfg.N):
+        return arr.copy()
+    return zoom(arr, cfg.N / arr.shape[0], order=1)
