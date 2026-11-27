@@ -1,4 +1,0 @@
-design,readouts,readout_ms,TE_ms,acquisition_s,total_with_dummies_s,nrmse_vs_square_truth_pct,ssim_vs_square_truth,nrmse_vs_disk_truth_pct,psf_fwhm_x_mm,psf_fwhm_diag_mm,mrzero_cpu_s,mrzero_gpu_s,our_engine_cpu_s,our_engine_gpu_s,mrzero_gpu_speedup,recon_s
-cartesian,128,1.27,1.28,1.28,2.78,0.15,1.0,,2.06,2.13,54.92,10.01,24.1,0.2,5.5,0.004
-radial,201,1.27,1.28,2.01,3.51,1.74,0.99,0.5,2.41,2.41,38.54,4.47,38.4,0.2,8.6,0.17
-spiral,20,3.77,0.13,0.2,1.7,2.05,0.97,1.14,2.41,2.41,127.85,3.88,55.5,0.1,33.0,0.132

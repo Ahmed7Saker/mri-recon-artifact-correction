@@ -1,4 +1,4 @@
-"""All shared parameters live here, so every module uses the same numbers (proposal section 5)."""
+"""All shared parameters live here, so every module uses the same numbers."""
 from dataclasses import dataclass
 
 GAMMA_BAR = 42.577478e6          # gyromagnetic ratio / 2pi for 1H [Hz/T]
@@ -18,8 +18,17 @@ class Config:
     TR: float = 10e-3            # [s]
     flip_deg: float = 15.0
     n_dummy: int = 150           # dummy excitations so the signal reaches steady state
-    dwell: float = 10e-6         # time per k-space step along the readout [s]
+    dwell: float = 10e-6         # time per k-space step along the Cartesian / radial readout [s]
     readout_os: int = 2          # readout oversampling (ADC samples twice per k-space step)
+    # ---- the three designs
+    n_spokes: int = 201          # radial
+    n_interleaves: int = 20      # spiral
+    spiral_fov_os: float = 1.25  # spiral interleaves spaced for a 1.25x larger FOV (pushes aliasing out)
+    # ---- noise: complex Gaussian noise on every ADC sample, sized so the Cartesian image has this SNR
+    #      (mean brain signal / noise standard deviation). Same receiver for all designs: the noise per
+    #      sample grows as 1/sqrt(dwell), so a design that samples faster gets more noise per sample.
+    snr: float = 30.0
+    seed: int = 1234
     # ---- phantom
     phantom_file: str = "data/subject05.npz"
     slice_index: int = 64        # axial slice of the 128^3 BrainWeb volume

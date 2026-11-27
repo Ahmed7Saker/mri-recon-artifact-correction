@@ -1,4 +1,11 @@
-"""Sequence design with PyPulseq. Step 1: Cartesian spoiled gradient echo."""
+"""Sequence design with PyPulseq: Cartesian, radial and spiral spoiled gradient echo.
+
+Every design is written to a .seq file; seq_io reads it back, so the simulator only ever sees what the
+scanner would play. Options used later:
+    te_extra   (Cartesian) extra wait before the readout: the second echo of the field-map scan (step 2)
+    navigator  (all three) a circular "orbital navigator" readout after the imaging readout (step 4):
+               the same navigator for every design, so the motion comparison is fair
+"""
 import numpy as np
 import pypulseq as pp
 
@@ -27,8 +34,50 @@ def system_limits(cfg):
                    rf_ringdown_time=20e-6, rf_dead_time=100e-6, adc_dead_time=10e-6)
 
 
-def cartesian_gre(cfg, fname="cartesian.seq"):
-    """2D Cartesian spoiled GRE: one phase-encode line per TR, dummy pulses first."""
+def orbital_navigator(cfg, radius, turn_time, ramp_time=0.2e-3):
+    """Gradient waveform (n, 2) [Hz/m] of a circular k-space path of the given radius [1/m].
+
+    k(t) = radius * (cos phi, sin phi), starting at (radius, 0). The angular speed ramps up linearly,
+    stays constant for exactly one turn (where the ADC samples) and ramps down, so the gradient
+    g = dk/dt starts and ends at zero. Returns (wave, adc_start [s], n_raster).
+    """
+    dt = cfg.grad_raster
+    w = 2 * np.pi / turn_time                                   # angular speed during the turn [rad/s]
+    n_r, n_c = int(round(ramp_time / dt)), int(round(turn_time / dt))
+    rate = np.concatenate([np.linspace(0, w, n_r, endpoint=False) + w / (2 * n_r),   # raster-centre values
+                           np.full(n_c, w), np.linspace(w, 0, n_r, endpoint=False) - w / (2 * n_r)])
+    phi = np.cumsum(rate) * dt - rate * dt / 2                  # angle at each raster centre
+    wave = radius * rate[:, None] * np.stack([-np.sin(phi), np.cos(phi)], axis=1)
+    return wave, n_r * dt
+
+
+class _Navigator:
+    """One-turn orbital navigator (radius 6 dk, 128 samples, 1.28 ms), played after the imaging readout."""
+
+    def __init__(self, cfg, system):
+        self.system, self.radius = system, 6 * cfg.dk
+        turn = 1.28e-3
+        wave, adc_start = orbital_navigator(cfg, self.radius, turn)
+        self.gx = pp.make_arbitrary_grad("x", wave[:, 0], first=0, last=0, system=system)
+        self.gy = pp.make_arbitrary_grad("y", wave[:, 1], first=0, last=0, system=system)
+        self.adc = pp.make_adc(num_samples=128, duration=turn, delay=adc_start, system=system)
+        self.move_time = pp.calc_duration(pp.make_trapezoid("x", area=1.3 * cfg.kmax + self.radius, system=system))
+
+    def blocks(self, k_from, with_adc, phase_offset):
+        """Move from k_from to (radius, 0), then the circle (ADC only if with_adc)."""
+        move = [pp.make_trapezoid(ax, area=a, duration=self.move_time, system=self.system)
+                for ax, a in (("x", self.radius - k_from[0]), ("y", -k_from[1])) if abs(a) > 1e-6]
+        self.adc.phase_offset = phase_offset
+        return [tuple(move) if move else (pp.make_delay(self.move_time),),
+                (self.gx, self.gy, self.adc) if with_adc else (self.gx, self.gy)]
+
+
+def cartesian_gre(cfg, fname="cartesian.seq", te_extra=0.0, navigator=False):
+    """2D Cartesian spoiled GRE: one phase-encode line per TR, dummy pulses first.
+
+    te_extra  : extra wait between the pulse and the readout [s] (raises TE by that much)
+    navigator : add the orbital navigator after the imaging readout
+    """
     system = system_limits(cfg)
     seq = pp.Sequence(system)
     N, dk = cfg.N, cfg.dk
@@ -43,6 +92,9 @@ def cartesian_gre(cfg, fname="cartesian.seq"):
     gx_spoil = pp.make_trapezoid("x", area=2 * N * dk, system=system)
     pe_areas = (np.arange(N) - N / 2) * dk                    # ky from -kmax to kmax - dk
     pe_time = pp.calc_duration(pp.make_trapezoid("y", area=pe_areas[0], system=system))
+    wait = round(te_extra / cfg.grad_raster) * cfg.grad_raster
+
+    nav = _Navigator(cfg, system) if navigator else None
 
     rf_phase, rf_inc = 0.0, 0.0
     for line in range(-cfg.n_dummy, N):
@@ -53,7 +105,14 @@ def cartesian_gre(cfg, fname="cartesian.seq"):
         gy = pp.make_trapezoid("y", area=area, duration=pe_time, system=system)
         gy_rew = pp.make_trapezoid("y", area=-area, duration=pe_time, system=system)
 
-        blocks = [(rf,), (gx_pre, gy), (gx, adc) if line >= 0 else (gx,), (gx_spoil, gy_rew)]
+        blocks = [(rf,)]
+        if wait > 0:
+            blocks.append((pp.make_delay(wait),))
+        blocks += [(gx_pre, gy), (gx, adc) if line >= 0 else (gx,)]
+        if nav:
+            blocks += nav.blocks((gx.area / 2, area), line >= 0, adc.phase_offset) + [(gx_spoil,)]
+        else:
+            blocks.append((gx_spoil, gy_rew))
         for b in blocks:                                                 # dummies have no ADC
             seq.add_block(*b)
         used = sum(pp.calc_duration(*b) for b in blocks)
@@ -68,11 +127,8 @@ def cartesian_gre(cfg, fname="cartesian.seq"):
     return fname
 
 
-def radial_gre(cfg, n_spokes=201, fname="radial.seq", adc_shift=0.0):
-    """2D radial spoiled GRE: full spokes through the k-space centre at angles pi*i/n_spokes.
-
-    adc_shift > 0 starts the ADC earlier by that many seconds. Relative to the gradients this is
-    exactly a gradient delay of adc_shift (used to check the phase B pipeline with MRzero)."""
+def radial_gre(cfg, n_spokes=201, fname="radial.seq", navigator=False):
+    """2D radial spoiled GRE: full spokes through the k-space centre at angles pi*i/n_spokes."""
     system = system_limits(cfg)
     seq = pp.Sequence(system)
     N, dk = cfg.N, cfg.dk
@@ -82,9 +138,10 @@ def radial_gre(cfg, n_spokes=201, fname="radial.seq", adc_shift=0.0):
     # one spoke = the Cartesian readout (-kmax .. kmax), rotated to angle phi
     gx = pp.make_trapezoid("x", flat_area=N * dk, flat_time=N * cfg.dwell, system=system)
     adc = pp.make_adc(num_samples=N * cfg.readout_os, duration=N * cfg.dwell,
-                      delay=gx.rise_time - adc_shift, system=system)
+                      delay=gx.rise_time, system=system)
     gx_pre = pp.make_trapezoid("x", area=-gx.area / 2, system=system)
     gx_spoil = pp.make_trapezoid("x", area=2 * N * dk, system=system)
+    nav = _Navigator(cfg, system) if navigator else None
 
     rf_phase, rf_inc = 0.0, 0.0
     for i in range(-cfg.n_dummy, n_spokes):
@@ -95,8 +152,10 @@ def radial_gre(cfg, n_spokes=201, fname="radial.seq", adc_shift=0.0):
 
         blocks = [(rf,),
                   tuple(pp.rotate(gx_pre, angle=phi, axis="z")),
-                  tuple(pp.rotate(gx, adc, angle=phi, axis="z")) if i >= 0 else (gx,),
-                  tuple(pp.rotate(gx_spoil, angle=phi, axis="z"))]
+                  tuple(pp.rotate(gx, adc, angle=phi, axis="z")) if i >= 0 else (gx,)]
+        if nav:
+            blocks += nav.blocks((gx.area / 2 * np.cos(phi), gx.area / 2 * np.sin(phi)), i >= 0, adc.phase_offset)
+        blocks.append(tuple(pp.rotate(gx_spoil, angle=phi, axis="z")))
         for b in blocks:
             seq.add_block(*b)
         used = sum(pp.calc_duration(*b) for b in blocks)
@@ -153,7 +212,7 @@ def spiral_waveform(cfg, n_interleaves=16, fov_os=1.0, margin=0.95):
     return np.vstack([np.zeros((1, 2)), g, ramp]), n_readout
 
 
-def spiral_gre(cfg, n_interleaves=16, fov_os=1.0, fname="spiral.seq"):
+def spiral_gre(cfg, n_interleaves=16, fov_os=1.0, fname="spiral.seq", navigator=False):
     """2D spiral-out spoiled GRE: n_interleaves rotated copies of one time-optimal spiral."""
     from mrisim.config import GAMMA_BAR
     system = system_limits(cfg)
@@ -169,6 +228,7 @@ def spiral_gre(cfg, n_interleaves=16, fov_os=1.0, fname="spiral.seq"):
     rf = pp.make_block_pulse(flip_angle=np.deg2rad(cfg.flip_deg), duration=0.2e-3,
                              system=system, use="excitation")
     g_spoil = pp.make_trapezoid("z", area=4 * cfg.N * cfg.dk, system=system)  # through-plane spoiler
+    nav = _Navigator(cfg, system) if navigator else None
 
     rf_phase, rf_inc = 0.0, 0.0
     for i in range(-cfg.n_dummy, n_interleaves):
@@ -180,7 +240,10 @@ def spiral_gre(cfg, n_interleaves=16, fov_os=1.0, fname="spiral.seq"):
         gx = pp.make_arbitrary_grad("x", c * wave[:, 0] - s * wave[:, 1], first=0, last=0, system=system)
         gy = pp.make_arbitrary_grad("y", s * wave[:, 0] + c * wave[:, 1], first=0, last=0, system=system)
 
-        blocks = [(rf,), (gx, gy, adc) if i >= 0 else (gx, gy), (g_spoil,)]
+        blocks = [(rf,), (gx, gy, adc) if i >= 0 else (gx, gy)]
+        if nav:
+            blocks += nav.blocks((gx.area, gy.area), i >= 0, adc.phase_offset)
+        blocks.append((g_spoil,))
         for b in blocks:
             seq.add_block(*b)
         used = sum(pp.calc_duration(*b) for b in blocks)

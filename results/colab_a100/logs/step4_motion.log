@@ -1,0 +1,112 @@
+=== step4_motion ===
+[motion 0 mm/deg] [cartesian] simulated in 0.2 s
+    clean: estimation + corrections in 2.0 s
+      smoothing none    NRMSE own: uncorrected 0.15 %  navigator 0.40 %  ideal 0.18 %
+      smoothing mild    NRMSE own: uncorrected 2.89 %  navigator 2.91 %  ideal 2.89 %
+      smoothing hamming NRMSE own: uncorrected 5.71 %  navigator 5.72 %  ideal 5.72 %
+    noisy: estimation + corrections in 2.0 s
+      smoothing none    NRMSE own: uncorrected 4.12 %  navigator 4.16 %  ideal 4.11 %
+      smoothing mild    NRMSE own: uncorrected 4.06 %  navigator 4.10 %  ideal 4.06 %
+      smoothing hamming NRMSE own: uncorrected 5.87 %  navigator 5.89 %  ideal 5.87 %
+[motion 0 mm/deg] [radial   ] simulated in 0.2 s
+    clean: estimation + corrections in 6.9 s
+      smoothing none    NRMSE own: uncorrected 0.50 %  navigator 0.65 %  self-nav 0.83 %  ideal 0.50 %
+      smoothing mild    NRMSE own: uncorrected 2.30 %  navigator 2.33 %  self-nav 2.38 %  ideal 2.30 %
+      smoothing hamming NRMSE own: uncorrected 5.48 %  navigator 5.49 %  self-nav 5.50 %  ideal 5.48 %
+    noisy: estimation + corrections in 6.9 s
+      smoothing none    NRMSE own: uncorrected 2.97 %  navigator 3.04 %  self-nav 3.06 %  ideal 2.97 %
+      smoothing mild    NRMSE own: uncorrected 3.07 %  navigator 3.14 %  self-nav 3.15 %  ideal 3.07 %
+      smoothing hamming NRMSE own: uncorrected 5.53 %  navigator 5.56 %  self-nav 5.57 %  ideal 5.53 %
+[motion 0 mm/deg] [spiral   ] simulated in 0.1 s
+    clean: estimation + corrections in 2.6 s
+      smoothing none    NRMSE own: uncorrected 1.14 %  navigator 1.15 %  self-nav 1.77 %  ideal 1.14 %
+      smoothing mild    NRMSE own: uncorrected 2.56 %  navigator 2.56 %  self-nav 2.85 %  ideal 2.56 %
+      smoothing hamming NRMSE own: uncorrected 5.83 %  navigator 5.83 %  self-nav 5.91 %  ideal 5.83 %
+    noisy: estimation + corrections in 2.6 s
+      smoothing none    NRMSE own: uncorrected 5.00 %  navigator 5.27 %  self-nav 5.28 %  ideal 5.00 %
+      smoothing mild    NRMSE own: uncorrected 4.46 %  navigator 4.72 %  self-nav 4.74 %  ideal 4.46 %
+      smoothing hamming NRMSE own: uncorrected 6.03 %  navigator 6.17 %  self-nav 6.17 %  ideal 6.03 %
+[motion 1 mm/deg] [cartesian] simulated in 0.1 s
+    clean: estimation + corrections in 1.9 s
+      smoothing none    NRMSE own: uncorrected 5.16 %  navigator 0.55 %  ideal 0.30 %
+      smoothing mild    NRMSE own: uncorrected 5.57 %  navigator 2.91 %  ideal 2.88 %
+      smoothing hamming NRMSE own: uncorrected 7.03 %  navigator 5.65 %  ideal 5.63 %
+    noisy: estimation + corrections in 2.0 s
+      smoothing none    NRMSE own: uncorrected 6.53 %  navigator 4.14 %  ideal 4.08 %
+      smoothing mild    NRMSE own: uncorrected 6.23 %  navigator 4.11 %  ideal 4.05 %
+      smoothing hamming NRMSE own: uncorrected 7.17 %  navigator 5.84 %  ideal 5.81 %
+[motion 1 mm/deg] [radial   ] simulated in 0.2 s
+    clean: estimation + corrections in 6.9 s
+      smoothing none    NRMSE own: uncorrected 7.14 %  navigator 0.80 %  self-nav 6.04 %  ideal 0.65 %
+      smoothing mild    NRMSE own: uncorrected 7.16 %  navigator 2.37 %  self-nav 6.07 %  ideal 2.33 %
+      smoothing hamming NRMSE own: uncorrected 7.85 %  navigator 5.50 %  self-nav 7.10 %  ideal 5.49 %
+    noisy: estimation + corrections in 6.9 s
+      smoothing none    NRMSE own: uncorrected 7.74 %  navigator 3.06 %  self-nav 6.38 %  ideal 3.02 %
+      smoothing mild    NRMSE own: uncorrected 7.46 %  navigator 3.13 %  self-nav 6.08 %  ideal 3.10 %
+      smoothing hamming NRMSE own: uncorrected 7.90 %  navigator 5.55 %  self-nav 6.96 %  ideal 5.55 %
+[motion 1 mm/deg] [spiral   ] simulated in 0.1 s
+    clean: estimation + corrections in 2.6 s
+      smoothing none    NRMSE own: uncorrected 6.28 %  navigator 1.19 %  self-nav 3.75 %  ideal 1.18 %
+      smoothing mild    NRMSE own: uncorrected 6.48 %  navigator 2.58 %  self-nav 4.23 %  ideal 2.57 %
+      smoothing hamming NRMSE own: uncorrected 7.85 %  navigator 5.83 %  self-nav 6.61 %  ideal 5.83 %
+    noisy: estimation + corrections in 2.6 s
+      smoothing none    NRMSE own: uncorrected 8.02 %  navigator 5.27 %  self-nav 6.50 %  ideal 5.07 %
+      smoothing mild    NRMSE own: uncorrected 7.53 %  navigator 4.72 %  self-nav 5.96 %  ideal 4.53 %
+      smoothing hamming NRMSE own: uncorrected 8.08 %  navigator 6.20 %  self-nav 7.01 %  ideal 6.10 %
+[motion 2 mm/deg] [cartesian] simulated in 0.1 s
+    clean: estimation + corrections in 1.9 s
+      smoothing none    NRMSE own: uncorrected 8.29 %  navigator 0.60 %  ideal 0.44 %
+      smoothing mild    NRMSE own: uncorrected 8.49 %  navigator 2.91 %  ideal 2.88 %
+      smoothing hamming NRMSE own: uncorrected 9.14 %  navigator 5.63 %  ideal 5.61 %
+    noisy: estimation + corrections in 2.0 s
+      smoothing none    NRMSE own: uncorrected 9.21 %  navigator 4.20 %  ideal 4.16 %
+      smoothing mild    NRMSE own: uncorrected 8.94 %  navigator 4.12 %  ideal 4.08 %
+      smoothing hamming NRMSE own: uncorrected 9.24 %  navigator 5.81 %  ideal 5.80 %
+[motion 2 mm/deg] [radial   ] simulated in 0.2 s
+    clean: estimation + corrections in 6.9 s
+      smoothing none    NRMSE own: uncorrected 12.03 %  navigator 1.13 %  self-nav 10.84 %  ideal 1.03 %
+      smoothing mild    NRMSE own: uncorrected 11.94 %  navigator 2.48 %  self-nav 10.59 %  ideal 2.44 %
+      smoothing hamming NRMSE own: uncorrected 11.55 %  navigator 5.54 %  self-nav 10.12 %  ideal 5.52 %
+    noisy: estimation + corrections in 6.9 s
+      smoothing none    NRMSE own: uncorrected 12.39 %  navigator 3.18 %  self-nav 11.20 %  ideal 3.09 %
+      smoothing mild    NRMSE own: uncorrected 12.13 %  navigator 3.25 %  self-nav 10.77 %  ideal 3.18 %
+      smoothing hamming NRMSE own: uncorrected 11.59 %  navigator 5.61 %  self-nav 10.14 %  ideal 5.58 %
+[motion 2 mm/deg] [spiral   ] simulated in 0.1 s
+    clean: estimation + corrections in 2.6 s
+      smoothing none    NRMSE own: uncorrected 10.48 %  navigator 1.31 %  self-nav 7.58 %  ideal 1.30 %
+      smoothing mild    NRMSE own: uncorrected 10.56 %  navigator 2.63 %  self-nav 7.59 %  ideal 2.63 %
+      smoothing hamming NRMSE own: uncorrected 11.08 %  navigator 5.85 %  self-nav 8.65 %  ideal 5.85 %
+    noisy: estimation + corrections in 2.6 s
+      smoothing none    NRMSE own: uncorrected 11.62 %  navigator 5.25 %  self-nav 9.07 %  ideal 5.15 %
+      smoothing mild    NRMSE own: uncorrected 11.25 %  navigator 4.71 %  self-nav 8.51 %  ideal 4.62 %
+      smoothing hamming NRMSE own: uncorrected 11.25 %  navigator 6.19 %  self-nav 8.85 %  ideal 6.13 %
+[motion 4 mm/deg] [cartesian] simulated in 0.1 s
+    clean: estimation + corrections in 2.0 s
+      smoothing none    NRMSE own: uncorrected 12.14 %  navigator 0.87 %  ideal 0.74 %
+      smoothing mild    NRMSE own: uncorrected 12.22 %  navigator 2.94 %  ideal 2.91 %
+      smoothing hamming NRMSE own: uncorrected 12.39 %  navigator 5.60 %  ideal 5.58 %
+    noisy: estimation + corrections in 2.0 s
+      smoothing none    NRMSE own: uncorrected 12.84 %  navigator 4.19 %  ideal 4.17 %
+      smoothing mild    NRMSE own: uncorrected 12.59 %  navigator 4.13 %  ideal 4.10 %
+      smoothing hamming NRMSE own: uncorrected 12.51 %  navigator 5.79 %  ideal 5.77 %
+[motion 4 mm/deg] [radial   ] simulated in 0.2 s
+    clean: estimation + corrections in 6.9 s
+      smoothing none    NRMSE own: uncorrected 18.34 %  navigator 2.11 %  self-nav 17.30 %  ideal 2.06 %
+      smoothing mild    NRMSE own: uncorrected 18.27 %  navigator 3.03 %  self-nav 17.04 %  ideal 3.00 %
+      smoothing hamming NRMSE own: uncorrected 17.50 %  navigator 5.76 %  self-nav 15.63 %  ideal 5.75 %
+    noisy: estimation + corrections in 7.0 s
+      smoothing none    NRMSE own: uncorrected 18.57 %  navigator 3.65 %  self-nav 17.60 %  ideal 3.57 %
+      smoothing mild    NRMSE own: uncorrected 18.39 %  navigator 3.71 %  self-nav 17.22 %  ideal 3.63 %
+      smoothing hamming NRMSE own: uncorrected 17.53 %  navigator 5.85 %  self-nav 15.70 %  ideal 5.82 %
+[motion 4 mm/deg] [spiral   ] simulated in 0.1 s
+    clean: estimation + corrections in 2.6 s
+      smoothing none    NRMSE own: uncorrected 15.99 %  navigator 1.75 %  self-nav 13.94 %  ideal 1.74 %
+      smoothing mild    NRMSE own: uncorrected 16.02 %  navigator 2.86 %  self-nav 13.77 %  ideal 2.86 %
+      smoothing hamming NRMSE own: uncorrected 16.17 %  navigator 5.95 %  self-nav 13.54 %  ideal 5.95 %
+    noisy: estimation + corrections in 2.6 s
+      smoothing none    NRMSE own: uncorrected 16.74 %  navigator 5.26 %  self-nav 14.83 %  ideal 5.22 %
+      smoothing mild    NRMSE own: uncorrected 16.45 %  navigator 4.75 %  self-nav 14.33 %  ideal 4.71 %
+      smoothing hamming NRMSE own: uncorrected 16.26 %  navigator 6.21 %  self-nav 13.69 %  ideal 6.18 %
+saved outputs/step4_motion/step4_results.csv (264 rows)
+saved outputs/step4_motion/step4_images.png
+saved outputs/step4_motion/step4_motion.png

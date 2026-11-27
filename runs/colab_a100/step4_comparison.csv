@@ -1,4 +1,0 @@
-design,readouts,samples,readout_ms,TE_ms,acq_s,total_scan_s,sim_s,sim_device,recon_s,nrmse_square,ssim_square,nrmse_disk,fwhm_x_mm,fwhm_diag_mm,torch_engine_s,mrzero_vs_torch_pct
-cartesian,128,32768,1.27,1.28,1.28,2.78,10.01,cuda,0.004,3.08,0.944,,2.06,2.13,0.2,4.139
-radial,201,51456,1.27,1.28,2.01,3.51,4.47,cuda,0.17,1.78,0.984,0.65,2.41,2.41,0.2,0.376
-spiral,20,44340,3.77,0.13,0.2,1.7,3.88,cuda,0.132,3.16,0.817,2.69,2.41,2.41,0.1,0.944

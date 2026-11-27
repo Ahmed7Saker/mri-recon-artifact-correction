@@ -63,17 +63,3 @@ def ground_truth(cfg, pd, t1, t2, TE, kspace_shape="square"):
         F = F * ((kx[:, None] ** 2 + kx[None, :] ** 2) <= h ** 2)
     img = np.fft.fftshift(np.fft.ifft2(np.fft.ifftshift(F))) * (cfg.N / cfg.sim_N) ** 2
     return np.abs(img)
-
-
-def b0_map(cfg, pd, peak_hz):
-    """Smooth B0 off-resonance map [Hz] on the simulation grid (step 7, bonus).
-
-    Shape: a susceptibility "hot spot" (a Gaussian bump, like the field near the sinuses) on top of a
-    gentle linear gradient (imperfect shimming). Scaled so that the largest |off-resonance| inside the
-    tissue equals peak_hz. At 3 T, 1 ppm = 128 Hz.
-    """
-    u = (np.arange(cfg.sim_N) - cfg.sim_N // 2) / (cfg.sim_N / 2)       # -1 .. 1 across the FOV
-    X, Y = np.meshgrid(u, u, indexing="ij")
-    shape = np.exp(-((X - 0.35) ** 2 + (Y - 0.05) ** 2) / (2 * 0.18 ** 2)) + 0.3 * X
-    inside = pd > 0
-    return shape * (peak_hz / np.abs(shape[inside]).max()) if peak_hz else np.zeros_like(shape)

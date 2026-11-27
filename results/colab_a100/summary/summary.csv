@@ -1,0 +1,235 @@
+step,case,design,noise,smoothing,state,nrmse_own_pct,nrmse_common_pct,ssim_own,ssim_common,psnr_own_db,psnr_common_db
+1 reconstruction,DCF fft,cartesian,clean,none,-,0.147,0.147,0.9996,0.9996,63.71,63.71
+1 reconstruction,DCF fft,cartesian,noisy,none,-,4.088,4.088,0.6996,0.6996,34.85,34.85
+1 reconstruction,DCF fft,cartesian,clean,mild,-,2.887,2.887,0.9795,0.9795,37.87,37.87
+1 reconstruction,DCF fft,cartesian,noisy,mild,-,4.055,4.055,0.7669,0.7669,34.92,34.92
+1 reconstruction,DCF fft,cartesian,clean,hamming,-,5.71,5.71,0.9548,0.9548,31.95,31.95
+1 reconstruction,DCF fft,cartesian,noisy,hamming,-,5.905,5.905,0.8776,0.8776,31.66,31.66
+1 reconstruction,DCF ramp,radial,clean,none,-,3.295,3.689,0.7106,0.7103,36.47,35.74
+1 reconstruction,DCF ramp,radial,noisy,none,-,4.406,4.711,0.6705,0.6704,33.94,33.62
+1 reconstruction,DCF ramp,radial,clean,mild,-,3.961,4.334,0.7077,0.7075,34.87,34.34
+1 reconstruction,DCF ramp,radial,noisy,mild,-,4.507,4.841,0.684,0.684,33.75,33.38
+1 reconstruction,DCF ramp,radial,clean,hamming,-,6.545,6.779,0.6837,0.6835,30.51,30.46
+1 reconstruction,DCF ramp,radial,noisy,hamming,-,6.622,6.854,0.6788,0.6786,30.4,30.36
+1 reconstruction,DCF voronoi,radial,clean,none,-,3.294,3.691,0.7107,0.7103,36.47,35.74
+1 reconstruction,DCF voronoi,radial,noisy,none,-,4.4,4.708,0.6707,0.6706,33.95,33.63
+1 reconstruction,DCF voronoi,radial,clean,mild,-,3.96,4.333,0.7077,0.7075,34.87,34.35
+1 reconstruction,DCF voronoi,radial,noisy,mild,-,4.507,4.84,0.684,0.6841,33.75,33.38
+1 reconstruction,DCF voronoi,radial,clean,hamming,-,6.545,6.779,0.6837,0.6835,30.51,30.46
+1 reconstruction,DCF voronoi,radial,noisy,hamming,-,6.622,6.854,0.6788,0.6787,30.4,30.36
+1 reconstruction,DCF pipe-menon,radial,clean,none,-,0.5,1.739,0.9955,0.9898,52.85,42.28
+1 reconstruction,DCF pipe-menon,radial,noisy,none,-,2.975,3.397,0.7633,0.7637,37.35,36.46
+1 reconstruction,DCF pipe-menon,radial,clean,mild,-,2.3,2.897,0.9876,0.9839,39.59,37.84
+1 reconstruction,DCF pipe-menon,radial,noisy,mild,-,3.08,3.548,0.8351,0.8354,37.05,36.08
+1 reconstruction,DCF pipe-menon,radial,clean,hamming,-,5.482,5.754,0.9646,0.9612,32.04,31.88
+1 reconstruction,DCF pipe-menon,radial,noisy,hamming,-,5.547,5.816,0.9376,0.9353,31.94,31.79
+1 reconstruction,DCF analytic,spiral,clean,none,-,0.967,1.931,0.9919,0.9889,47.15,41.4
+1 reconstruction,DCF analytic,spiral,noisy,none,-,5.085,5.347,0.6583,0.6582,32.73,32.55
+1 reconstruction,DCF analytic,spiral,clean,mild,-,2.451,3.016,0.9877,0.9863,39.07,37.52
+1 reconstruction,DCF analytic,spiral,noisy,mild,-,4.507,4.839,0.7053,0.7058,33.78,33.42
+1 reconstruction,DCF analytic,spiral,clean,hamming,-,5.573,5.84,0.9682,0.9669,31.93,31.78
+1 reconstruction,DCF analytic,spiral,noisy,hamming,-,5.843,6.099,0.8387,0.8389,31.52,31.41
+1 reconstruction,DCF voronoi,spiral,clean,none,-,1.166,2.059,0.9976,0.9932,45.52,40.84
+1 reconstruction,DCF voronoi,spiral,noisy,none,-,4.961,5.231,0.665,0.6649,32.94,32.74
+1 reconstruction,DCF voronoi,spiral,clean,mild,-,2.589,3.13,0.9879,0.9862,38.59,37.2
+1 reconstruction,DCF voronoi,spiral,noisy,mild,-,4.45,4.786,0.7141,0.7146,33.89,33.51
+1 reconstruction,DCF voronoi,spiral,clean,hamming,-,5.909,6.162,0.9636,0.9622,31.42,31.32
+1 reconstruction,DCF voronoi,spiral,noisy,hamming,-,6.131,6.378,0.848,0.8479,31.1,31.02
+1 reconstruction,DCF pipe-menon,spiral,clean,none,-,1.14,2.045,0.9768,0.9704,45.72,40.9
+1 reconstruction,DCF pipe-menon,spiral,noisy,none,-,5.042,5.304,0.6609,0.6608,32.8,32.62
+1 reconstruction,DCF pipe-menon,spiral,clean,mild,-,2.559,3.114,0.9713,0.9668,38.69,37.25
+1 reconstruction,DCF pipe-menon,spiral,noisy,mild,-,4.485,4.82,0.7092,0.7098,33.82,33.45
+1 reconstruction,DCF pipe-menon,spiral,clean,hamming,-,5.825,6.085,0.9465,0.9423,31.55,31.43
+1 reconstruction,DCF pipe-menon,spiral,noisy,hamming,-,6.061,6.311,0.8361,0.8361,31.2,31.11
+2 B0 off-resonance,peak_hz 200,cartesian,clean,none,uncorrected,0.998,0.998,0.9989,0.9989,47.1,47.1
+2 B0 off-resonance,peak_hz 200,cartesian,clean,none,corrected,0.393,0.393,0.9995,0.9995,55.19,55.19
+2 B0 off-resonance,peak_hz 200,cartesian,clean,none,ideal,0.398,0.398,0.9995,0.9995,55.08,55.08
+2 B0 off-resonance,peak_hz 200,cartesian,clean,mild,uncorrected,3.014,3.014,0.9791,0.9791,37.5,37.5
+2 B0 off-resonance,peak_hz 200,cartesian,clean,mild,corrected,2.903,2.903,0.9795,0.9795,37.83,37.83
+2 B0 off-resonance,peak_hz 200,cartesian,clean,mild,ideal,2.903,2.903,0.9795,0.9795,37.82,37.82
+2 B0 off-resonance,peak_hz 200,cartesian,clean,hamming,uncorrected,5.747,5.747,0.9545,0.9545,31.89,31.89
+2 B0 off-resonance,peak_hz 200,cartesian,clean,hamming,corrected,5.717,5.717,0.9548,0.9548,31.94,31.94
+2 B0 off-resonance,peak_hz 200,cartesian,clean,hamming,ideal,5.716,5.716,0.9548,0.9548,31.94,31.94
+2 B0 off-resonance,peak_hz 200,radial,clean,none,uncorrected,1.357,2.137,0.9926,0.9872,44.17,40.49
+2 B0 off-resonance,peak_hz 200,radial,clean,none,corrected,0.719,1.796,0.9943,0.9887,49.69,41.99
+2 B0 off-resonance,peak_hz 200,radial,clean,none,ideal,0.724,1.799,0.9941,0.9885,49.62,41.98
+2 B0 off-resonance,peak_hz 200,radial,clean,mild,uncorrected,2.577,3.12,0.987,0.9836,38.6,37.2
+2 B0 off-resonance,peak_hz 200,radial,clean,mild,corrected,2.344,2.931,0.9877,0.9841,39.43,37.74
+2 B0 off-resonance,peak_hz 200,radial,clean,mild,ideal,2.346,2.932,0.9874,0.9839,39.42,37.74
+2 B0 off-resonance,peak_hz 200,radial,clean,hamming,uncorrected,5.553,5.82,0.9652,0.9621,31.93,31.78
+2 B0 off-resonance,peak_hz 200,radial,clean,hamming,corrected,5.485,5.755,0.9652,0.9619,32.04,31.88
+2 B0 off-resonance,peak_hz 200,radial,clean,hamming,ideal,5.485,5.755,0.9649,0.9617,32.04,31.88
+2 B0 off-resonance,peak_hz 200,spiral,clean,none,uncorrected,2.936,3.397,0.9659,0.9608,37.5,36.49
+2 B0 off-resonance,peak_hz 200,spiral,clean,none,corrected,1.229,2.06,0.9747,0.9688,45.06,40.83
+2 B0 off-resonance,peak_hz 200,spiral,clean,none,ideal,1.234,2.062,0.9741,0.9684,45.03,40.83
+2 B0 off-resonance,peak_hz 200,spiral,clean,mild,uncorrected,3.492,3.912,0.9649,0.9611,35.99,35.26
+2 B0 off-resonance,peak_hz 200,spiral,clean,mild,corrected,2.567,3.12,0.9717,0.9671,38.66,37.23
+2 B0 off-resonance,peak_hz 200,spiral,clean,mild,ideal,2.569,3.12,0.971,0.9667,38.66,37.23
+2 B0 off-resonance,peak_hz 200,spiral,clean,hamming,uncorrected,6.155,6.402,0.9431,0.9396,31.07,30.99
+2 B0 off-resonance,peak_hz 200,spiral,clean,hamming,corrected,5.836,6.095,0.9478,0.9434,31.53,31.41
+2 B0 off-resonance,peak_hz 200,spiral,clean,hamming,ideal,5.837,6.096,0.9472,0.9432,31.53,31.41
+2 B0 off-resonance,peak_hz 200,cartesian,noisy,none,uncorrected,4.202,4.202,0.7002,0.7002,34.61,34.61
+2 B0 off-resonance,peak_hz 200,cartesian,noisy,none,corrected,4.102,4.102,0.7006,0.7006,34.82,34.82
+2 B0 off-resonance,peak_hz 200,cartesian,noisy,none,ideal,4.103,4.103,0.7007,0.7007,34.82,34.82
+2 B0 off-resonance,peak_hz 200,cartesian,noisy,mild,uncorrected,4.135,4.135,0.7687,0.7687,34.75,34.75
+2 B0 off-resonance,peak_hz 200,cartesian,noisy,mild,corrected,4.055,4.055,0.7691,0.7691,34.92,34.92
+2 B0 off-resonance,peak_hz 200,cartesian,noisy,mild,ideal,4.056,4.056,0.7692,0.7692,34.92,34.92
+2 B0 off-resonance,peak_hz 200,cartesian,noisy,hamming,uncorrected,5.92,5.92,0.8738,0.8738,31.64,31.64
+2 B0 off-resonance,peak_hz 200,cartesian,noisy,hamming,corrected,5.892,5.892,0.8742,0.8742,31.68,31.68
+2 B0 off-resonance,peak_hz 200,cartesian,noisy,hamming,ideal,5.891,5.891,0.8742,0.8742,31.68,31.68
+2 B0 off-resonance,peak_hz 200,radial,noisy,none,uncorrected,3.267,3.653,0.7599,0.7603,36.54,35.83
+2 B0 off-resonance,peak_hz 200,radial,noisy,none,corrected,3.052,3.458,0.7612,0.7617,37.13,36.31
+2 B0 off-resonance,peak_hz 200,radial,noisy,none,ideal,3.053,3.459,0.7612,0.7617,37.13,36.3
+2 B0 off-resonance,peak_hz 200,radial,noisy,mild,uncorrected,3.308,3.746,0.8319,0.8324,36.43,35.61
+2 B0 off-resonance,peak_hz 200,radial,noisy,mild,corrected,3.125,3.585,0.8333,0.8338,36.93,35.99
+2 B0 off-resonance,peak_hz 200,radial,noisy,mild,ideal,3.126,3.586,0.8333,0.8337,36.92,35.99
+2 B0 off-resonance,peak_hz 200,radial,noisy,hamming,uncorrected,5.614,5.878,0.9342,0.9322,31.84,31.7
+2 B0 off-resonance,peak_hz 200,radial,noisy,hamming,corrected,5.544,5.812,0.9356,0.9334,31.95,31.8
+2 B0 off-resonance,peak_hz 200,radial,noisy,hamming,ideal,5.544,5.812,0.9354,0.9333,31.95,31.8
+2 B0 off-resonance,peak_hz 200,spiral,noisy,none,uncorrected,5.745,5.989,0.6544,0.6545,31.67,31.56
+2 B0 off-resonance,peak_hz 200,spiral,noisy,none,corrected,5.053,5.307,0.661,0.6612,32.78,32.61
+2 B0 off-resonance,peak_hz 200,spiral,noisy,none,ideal,5.056,5.309,0.6609,0.6611,32.78,32.61
+2 B0 off-resonance,peak_hz 200,spiral,noisy,mild,uncorrected,5.115,5.408,0.7051,0.706,32.68,32.45
+2 B0 off-resonance,peak_hz 200,spiral,noisy,mild,corrected,4.501,4.835,0.7112,0.7121,33.79,33.42
+2 B0 off-resonance,peak_hz 200,spiral,noisy,mild,ideal,4.504,4.837,0.7111,0.7119,33.78,33.42
+2 B0 off-resonance,peak_hz 200,spiral,noisy,hamming,uncorrected,6.379,6.617,0.8316,0.8318,30.76,30.7
+2 B0 off-resonance,peak_hz 200,spiral,noisy,hamming,corrected,6.058,6.306,0.8374,0.8374,31.21,31.12
+2 B0 off-resonance,peak_hz 200,spiral,noisy,hamming,ideal,6.06,6.308,0.8367,0.8368,31.2,31.11
+3 gradient delay + eddy,level strong,cartesian,clean,none,uncorrected,1.889,1.889,0.996,0.996,41.56,41.56
+3 gradient delay + eddy,level strong,cartesian,clean,none,calibrated,0.136,0.136,0.9997,0.9997,64.39,64.39
+3 gradient delay + eddy,level strong,cartesian,clean,none,data-only,1.899,1.899,0.996,0.996,41.51,41.51
+3 gradient delay + eddy,level strong,cartesian,clean,none,ideal,0.137,0.137,0.9997,0.9997,64.37,64.37
+3 gradient delay + eddy,level strong,cartesian,clean,mild,uncorrected,3.378,3.378,0.977,0.977,36.51,36.51
+3 gradient delay + eddy,level strong,cartesian,clean,mild,calibrated,2.882,2.882,0.9797,0.9797,37.89,37.89
+3 gradient delay + eddy,level strong,cartesian,clean,mild,data-only,3.383,3.383,0.9782,0.9782,36.5,36.5
+3 gradient delay + eddy,level strong,cartesian,clean,mild,ideal,2.881,2.881,0.9797,0.9797,37.89,37.89
+3 gradient delay + eddy,level strong,cartesian,clean,hamming,uncorrected,5.92,5.92,0.9533,0.9533,31.63,31.63
+3 gradient delay + eddy,level strong,cartesian,clean,hamming,calibrated,5.701,5.701,0.9554,0.9554,31.96,31.96
+3 gradient delay + eddy,level strong,cartesian,clean,hamming,data-only,5.93,5.93,0.9553,0.9553,31.62,31.62
+3 gradient delay + eddy,level strong,cartesian,clean,hamming,ideal,5.701,5.701,0.9554,0.9554,31.96,31.96
+3 gradient delay + eddy,level strong,cartesian,noisy,none,uncorrected,4.438,4.438,0.699,0.699,34.14,34.14
+3 gradient delay + eddy,level strong,cartesian,noisy,none,calibrated,4.093,4.093,0.6979,0.6979,34.84,34.84
+3 gradient delay + eddy,level strong,cartesian,noisy,none,data-only,4.434,4.434,0.6995,0.6995,34.15,34.15
+3 gradient delay + eddy,level strong,cartesian,noisy,none,ideal,4.094,4.094,0.6978,0.6978,34.84,34.84
+3 gradient delay + eddy,level strong,cartesian,noisy,mild,uncorrected,4.376,4.376,0.7679,0.7679,34.26,34.26
+3 gradient delay + eddy,level strong,cartesian,noisy,mild,calibrated,4.021,4.021,0.7684,0.7684,35.0,35.0
+3 gradient delay + eddy,level strong,cartesian,noisy,mild,data-only,4.377,4.377,0.7684,0.7684,34.26,34.26
+3 gradient delay + eddy,level strong,cartesian,noisy,mild,ideal,4.021,4.021,0.7684,0.7684,35.0,35.0
+3 gradient delay + eddy,level strong,cartesian,noisy,hamming,uncorrected,6.085,6.085,0.8784,0.8784,31.4,31.4
+3 gradient delay + eddy,level strong,cartesian,noisy,hamming,calibrated,5.877,5.877,0.8781,0.8781,31.7,31.7
+3 gradient delay + eddy,level strong,cartesian,noisy,hamming,data-only,6.096,6.096,0.8786,0.8786,31.38,31.38
+3 gradient delay + eddy,level strong,cartesian,noisy,hamming,ideal,5.876,5.876,0.878,0.878,31.7,31.7
+3 gradient delay + eddy,level strong,radial,clean,none,uncorrected,31.484,31.53,0.4651,0.4642,16.86,17.11
+3 gradient delay + eddy,level strong,radial,clean,none,calibrated,0.773,1.86,0.9664,0.9608,49.07,41.69
+3 gradient delay + eddy,level strong,radial,clean,none,data-only,2.432,2.954,0.97,0.9662,39.1,37.67
+3 gradient delay + eddy,level strong,radial,clean,none,ideal,0.708,1.838,0.975,0.9686,49.83,41.8
+3 gradient delay + eddy,level strong,radial,clean,mild,uncorrected,31.564,31.612,0.4611,0.4603,16.84,17.08
+3 gradient delay + eddy,level strong,radial,clean,mild,calibrated,2.369,2.957,0.9637,0.9598,39.33,37.67
+3 gradient delay + eddy,level strong,radial,clean,mild,data-only,3.223,3.679,0.9696,0.9663,36.66,35.77
+3 gradient delay + eddy,level strong,radial,clean,mild,ideal,2.358,2.949,0.9689,0.9644,39.37,37.69
+3 gradient delay + eddy,level strong,radial,clean,hamming,uncorrected,32.193,32.238,0.4314,0.4308,16.67,16.91
+3 gradient delay + eddy,level strong,radial,clean,hamming,calibrated,5.51,5.784,0.9417,0.9382,32.0,31.84
+3 gradient delay + eddy,level strong,radial,clean,hamming,data-only,5.819,6.079,0.9508,0.9477,31.53,31.4
+3 gradient delay + eddy,level strong,radial,clean,hamming,ideal,5.507,5.78,0.9453,0.9411,32.01,31.84
+3 gradient delay + eddy,level strong,radial,noisy,none,uncorrected,31.584,31.631,0.4524,0.4515,16.83,17.08
+3 gradient delay + eddy,level strong,radial,noisy,none,calibrated,3.065,3.489,0.7564,0.7569,37.1,36.23
+3 gradient delay + eddy,level strong,radial,noisy,none,data-only,3.826,4.178,0.7538,0.7546,35.17,34.66
+3 gradient delay + eddy,level strong,radial,noisy,none,ideal,3.041,3.468,0.7588,0.7592,37.16,36.28
+3 gradient delay + eddy,level strong,radial,noisy,mild,uncorrected,31.617,31.665,0.4539,0.453,16.83,17.07
+3 gradient delay + eddy,level strong,radial,noisy,mild,calibrated,3.158,3.619,0.8229,0.8234,36.83,35.91
+3 gradient delay + eddy,level strong,radial,noisy,mild,data-only,3.84,4.23,0.8232,0.8237,35.14,34.55
+3 gradient delay + eddy,level strong,radial,noisy,mild,ideal,3.136,3.6,0.8271,0.8275,36.9,35.96
+3 gradient delay + eddy,level strong,radial,noisy,hamming,uncorrected,32.204,32.249,0.4297,0.4291,16.67,16.91
+3 gradient delay + eddy,level strong,radial,noisy,hamming,calibrated,5.59,5.859,0.9104,0.9085,31.88,31.73
+3 gradient delay + eddy,level strong,radial,noisy,hamming,data-only,5.894,6.152,0.9171,0.9153,31.42,31.3
+3 gradient delay + eddy,level strong,radial,noisy,hamming,ideal,5.578,5.848,0.9184,0.9161,31.89,31.74
+3 gradient delay + eddy,level strong,spiral,clean,none,uncorrected,23.587,23.657,0.5199,0.52,19.4,19.63
+3 gradient delay + eddy,level strong,spiral,clean,none,calibrated,1.176,2.097,0.9758,0.9694,45.44,40.68
+3 gradient delay + eddy,level strong,spiral,clean,none,data-only,18.309,18.403,0.6279,0.6284,21.6,21.81
+3 gradient delay + eddy,level strong,spiral,clean,none,ideal,1.172,2.095,0.976,0.9697,45.48,40.69
+3 gradient delay + eddy,level strong,spiral,clean,mild,uncorrected,23.58,23.65,0.5198,0.5199,19.4,19.64
+3 gradient delay + eddy,level strong,spiral,clean,mild,calibrated,2.563,3.117,0.9704,0.9659,38.68,37.24
+3 gradient delay + eddy,level strong,spiral,clean,mild,data-only,18.354,18.447,0.6269,0.6276,21.58,21.79
+3 gradient delay + eddy,level strong,spiral,clean,mild,ideal,2.562,3.117,0.9707,0.9662,38.68,37.24
+3 gradient delay + eddy,level strong,spiral,clean,hamming,uncorrected,23.792,23.859,0.5076,0.5079,19.32,19.56
+3 gradient delay + eddy,level strong,spiral,clean,hamming,calibrated,5.826,6.087,0.9455,0.9413,31.55,31.42
+3 gradient delay + eddy,level strong,spiral,clean,hamming,data-only,18.838,18.924,0.611,0.6119,21.35,21.57
+3 gradient delay + eddy,level strong,spiral,clean,hamming,ideal,5.827,6.089,0.9459,0.9417,31.54,31.42
+3 gradient delay + eddy,level strong,spiral,noisy,none,uncorrected,23.903,23.973,0.437,0.4366,19.28,19.52
+3 gradient delay + eddy,level strong,spiral,noisy,none,calibrated,5.012,5.295,0.6626,0.6627,32.85,32.63
+3 gradient delay + eddy,level strong,spiral,noisy,none,data-only,18.775,18.87,0.5117,0.5113,21.38,21.6
+3 gradient delay + eddy,level strong,spiral,noisy,none,ideal,5.009,5.293,0.6627,0.6627,32.86,32.64
+3 gradient delay + eddy,level strong,spiral,noisy,mild,uncorrected,23.754,23.823,0.4569,0.4565,19.34,19.57
+3 gradient delay + eddy,level strong,spiral,noisy,mild,calibrated,4.477,4.815,0.7119,0.7125,33.83,33.46
+3 gradient delay + eddy,level strong,spiral,noisy,mild,data-only,18.612,18.705,0.5363,0.536,21.46,21.67
+3 gradient delay + eddy,level strong,spiral,noisy,mild,ideal,4.476,4.813,0.712,0.7126,33.84,33.46
+3 gradient delay + eddy,level strong,spiral,noisy,hamming,uncorrected,23.82,23.888,0.4848,0.4844,19.31,19.55
+3 gradient delay + eddy,level strong,spiral,noisy,hamming,calibrated,6.074,6.325,0.8364,0.8363,31.18,31.09
+3 gradient delay + eddy,level strong,spiral,noisy,hamming,data-only,18.889,18.975,0.5756,0.5756,21.33,21.55
+3 gradient delay + eddy,level strong,spiral,noisy,hamming,ideal,6.075,6.326,0.8365,0.8364,31.18,31.09
+4 motion,motion_mm_deg 4,cartesian,clean,none,uncorrected,12.142,12.142,0.87,0.87,25.4,25.4
+4 motion,motion_mm_deg 4,cartesian,clean,none,navigator,0.869,0.869,0.9938,0.9938,48.3,48.3
+4 motion,motion_mm_deg 4,cartesian,clean,none,ideal,0.736,0.736,0.9941,0.9941,49.75,49.75
+4 motion,motion_mm_deg 4,cartesian,clean,mild,uncorrected,12.218,12.218,0.8661,0.8661,25.34,25.34
+4 motion,motion_mm_deg 4,cartesian,clean,mild,navigator,2.939,2.939,0.9844,0.9844,37.72,37.72
+4 motion,motion_mm_deg 4,cartesian,clean,mild,ideal,2.907,2.907,0.9846,0.9846,37.81,37.81
+4 motion,motion_mm_deg 4,cartesian,clean,hamming,uncorrected,12.391,12.391,0.8595,0.8595,25.22,25.22
+4 motion,motion_mm_deg 4,cartesian,clean,hamming,navigator,5.604,5.604,0.9651,0.9651,32.11,32.11
+4 motion,motion_mm_deg 4,cartesian,clean,hamming,ideal,5.585,5.585,0.9653,0.9653,32.14,32.14
+4 motion,motion_mm_deg 4,cartesian,noisy,none,uncorrected,12.837,12.837,0.5964,0.5964,24.91,24.91
+4 motion,motion_mm_deg 4,cartesian,noisy,none,navigator,4.194,4.194,0.6954,0.6954,34.63,34.63
+4 motion,motion_mm_deg 4,cartesian,noisy,none,ideal,4.166,4.166,0.6961,0.6961,34.69,34.69
+4 motion,motion_mm_deg 4,cartesian,noisy,mild,uncorrected,12.587,12.587,0.6608,0.6608,25.08,25.08
+4 motion,motion_mm_deg 4,cartesian,noisy,mild,navigator,4.129,4.129,0.7598,0.7598,34.77,34.77
+4 motion,motion_mm_deg 4,cartesian,noisy,mild,ideal,4.104,4.104,0.761,0.761,34.82,34.82
+4 motion,motion_mm_deg 4,cartesian,noisy,hamming,uncorrected,12.505,12.505,0.7713,0.7713,25.14,25.14
+4 motion,motion_mm_deg 4,cartesian,noisy,hamming,navigator,5.79,5.79,0.8694,0.8694,31.83,31.83
+4 motion,motion_mm_deg 4,cartesian,noisy,hamming,ideal,5.772,5.772,0.8711,0.8711,31.86,31.86
+4 motion,motion_mm_deg 4,radial,clean,none,uncorrected,18.342,18.412,0.6223,0.623,21.55,21.78
+4 motion,motion_mm_deg 4,radial,clean,none,navigator,2.112,2.673,0.9514,0.9477,40.33,38.54
+4 motion,motion_mm_deg 4,radial,clean,none,self-nav,17.297,17.388,0.7185,0.7185,22.06,22.28
+4 motion,motion_mm_deg 4,radial,clean,none,ideal,2.063,2.634,0.9509,0.9473,40.54,38.67
+4 motion,motion_mm_deg 4,radial,clean,mild,uncorrected,18.27,18.347,0.6244,0.6249,21.59,21.81
+4 motion,motion_mm_deg 4,radial,clean,mild,navigator,3.026,3.497,0.951,0.9478,37.21,36.21
+4 motion,motion_mm_deg 4,radial,clean,mild,self-nav,17.044,17.132,0.7265,0.7266,22.19,22.41
+4 motion,motion_mm_deg 4,radial,clean,mild,ideal,2.996,3.471,0.9505,0.9474,37.29,36.27
+4 motion,motion_mm_deg 4,radial,clean,hamming,uncorrected,17.505,17.588,0.6269,0.627,21.96,22.18
+4 motion,motion_mm_deg 4,radial,clean,hamming,navigator,5.764,6.022,0.9463,0.9428,31.61,31.49
+4 motion,motion_mm_deg 4,radial,clean,hamming,self-nav,15.632,15.728,0.7494,0.7492,22.94,23.15
+4 motion,motion_mm_deg 4,radial,clean,hamming,ideal,5.753,6.012,0.9458,0.9424,31.63,31.5
+4 motion,motion_mm_deg 4,radial,noisy,none,uncorrected,18.565,18.635,0.5268,0.5285,21.45,21.68
+4 motion,motion_mm_deg 4,radial,noisy,none,navigator,3.652,4.0,0.7479,0.7484,35.57,35.04
+4 motion,motion_mm_deg 4,radial,noisy,none,self-nav,17.598,17.69,0.5546,0.5563,21.91,22.13
+4 motion,motion_mm_deg 4,radial,noisy,none,ideal,3.57,3.925,0.749,0.7494,35.77,35.21
+4 motion,motion_mm_deg 4,radial,noisy,mild,uncorrected,18.385,18.462,0.56,0.5617,21.53,21.76
+4 motion,motion_mm_deg 4,radial,noisy,mild,navigator,3.71,4.105,0.8088,0.8094,35.44,34.82
+4 motion,motion_mm_deg 4,radial,noisy,mild,self-nav,17.219,17.307,0.6107,0.6125,22.1,22.32
+4 motion,motion_mm_deg 4,radial,noisy,mild,ideal,3.635,4.038,0.8102,0.8107,35.61,34.96
+4 motion,motion_mm_deg 4,radial,noisy,hamming,uncorrected,17.53,17.612,0.61,0.6108,21.95,22.17
+4 motion,motion_mm_deg 4,radial,noisy,hamming,navigator,5.85,6.105,0.9075,0.9056,31.48,31.37
+4 motion,motion_mm_deg 4,radial,noisy,hamming,self-nav,15.699,15.795,0.7145,0.7149,22.91,23.11
+4 motion,motion_mm_deg 4,radial,noisy,hamming,ideal,5.819,6.076,0.9085,0.9066,31.53,31.41
+4 motion,motion_mm_deg 4,spiral,clean,none,uncorrected,15.991,16.08,0.5425,0.5427,22.78,22.99
+4 motion,motion_mm_deg 4,spiral,clean,none,navigator,1.747,2.425,0.8957,0.894,42.01,39.42
+4 motion,motion_mm_deg 4,spiral,clean,none,self-nav,13.936,14.042,0.5539,0.5539,23.97,24.16
+4 motion,motion_mm_deg 4,spiral,clean,none,ideal,1.74,2.42,0.8951,0.8934,42.04,39.44
+4 motion,motion_mm_deg 4,spiral,clean,mild,uncorrected,16.015,16.109,0.5444,0.5447,22.76,22.97
+4 motion,motion_mm_deg 4,spiral,clean,mild,navigator,2.862,3.368,0.8966,0.8958,37.72,36.56
+4 motion,motion_mm_deg 4,spiral,clean,mild,self-nav,13.772,13.882,0.5641,0.5641,24.07,24.26
+4 motion,motion_mm_deg 4,spiral,clean,mild,ideal,2.859,3.365,0.896,0.8952,37.73,36.57
+4 motion,motion_mm_deg 4,spiral,clean,hamming,uncorrected,16.171,16.263,0.55,0.5506,22.68,22.89
+4 motion,motion_mm_deg 4,spiral,clean,hamming,navigator,5.947,6.202,0.8838,0.8832,31.37,31.26
+4 motion,motion_mm_deg 4,spiral,clean,hamming,self-nav,13.539,13.65,0.5953,0.5957,24.22,24.41
+4 motion,motion_mm_deg 4,spiral,clean,hamming,ideal,5.946,6.201,0.8833,0.8827,31.37,31.26
+4 motion,motion_mm_deg 4,spiral,noisy,none,uncorrected,16.738,16.827,0.4829,0.4827,22.38,22.59
+4 motion,motion_mm_deg 4,spiral,noisy,none,navigator,5.262,5.52,0.6533,0.6534,32.43,32.27
+4 motion,motion_mm_deg 4,spiral,noisy,none,self-nav,14.827,14.93,0.4871,0.4868,23.43,23.63
+4 motion,motion_mm_deg 4,spiral,noisy,none,ideal,5.22,5.478,0.6545,0.6546,32.5,32.34
+4 motion,motion_mm_deg 4,spiral,noisy,mild,uncorrected,16.451,16.544,0.499,0.4989,22.53,22.74
+4 motion,motion_mm_deg 4,spiral,noisy,mild,navigator,4.748,5.071,0.6952,0.6956,33.32,33.01
+4 motion,motion_mm_deg 4,spiral,noisy,mild,self-nav,14.33,14.436,0.5094,0.5093,23.73,23.92
+4 motion,motion_mm_deg 4,spiral,noisy,mild,ideal,4.707,5.032,0.6968,0.6972,33.4,33.08
+4 motion,motion_mm_deg 4,spiral,noisy,hamming,uncorrected,16.264,16.357,0.5311,0.5316,22.63,22.84
+4 motion,motion_mm_deg 4,spiral,noisy,hamming,navigator,6.207,6.453,0.7967,0.7972,31.0,30.92
+4 motion,motion_mm_deg 4,spiral,noisy,hamming,self-nav,13.692,13.804,0.5665,0.5668,24.12,24.31
+4 motion,motion_mm_deg 4,spiral,noisy,hamming,ideal,6.183,6.43,0.7978,0.7982,31.03,30.95
