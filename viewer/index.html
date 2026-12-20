@@ -384,9 +384,9 @@
         </div>
 
         <div class="col-5 card" style="display:flex;flex-direction:column;gap:10px">
-          <h2>Why 150 Dummy Pulses? Transverse Signal Mxy Across TRs</h2>
+          <h2>Why Dummy Pulses? Transverse Signal Mxy Across TRs</h2>
           <div class="muted">
-            With TR = 10 ms &ll; T1, longitudinal magnetization Mz drops after every 15&deg; flip until T1 recovery balances RF depletion (steady state). Recording during TR 1..150 would weight k-space unevenly!
+            With TR = 10 ms &ll; T1, longitudinal magnetization Mz drops after every 15&deg; flip until T1 recovery balances RF depletion (steady state). Recording during the dummy TRs would weight k-space unevenly!
           </div>
           <canvas id="ph-dummy-canvas" style="width:100%;height:300px;display:block;background:#070b14;border-radius:8px"></canvas>
         </div>
@@ -408,10 +408,10 @@
           <div class="row" style="flex:1;min-width:280px">
             <span class="muted">TR:</span>
             <button id="sq-prev" class="btn">&larr;</button>
-            <input id="sq-tr-num" type="number" min="1" value="151" class="mono" style="width:74px;text-align:center" />
+            <input id="sq-tr-num" type="number" min="1" value="1" class="mono" style="width:74px;text-align:center" />
             <button id="sq-next" class="btn">&rarr;</button>
             <span id="sq-tr-badge" class="badge mono">Imaging #1</span>
-            <input id="sq-tr-slider" type="range" min="1" max="278" value="151" style="flex:1;min-width:120px" />
+            <input id="sq-tr-slider" type="range" min="1" max="1" value="1" style="flex:1;min-width:120px" />
             <button class="btn sq-jump" data-j="dummy">Dummy #1</button>
             <button class="btn sq-jump" data-j="img1">1st Img</button>
             <button class="btn sq-jump" data-j="mid">Mid Img</button>
@@ -577,7 +577,7 @@
       // Parsed .seq cache
       seqs: {},
       activeSeqName: 'cartesian.seq',
-      sqTR: 151,
+      sqTR: null,            // null = the first imaging TR of the loaded sequence
       sqSpan: '1',
       sqTrim: true,
       sqPlay: 1.0,
@@ -670,8 +670,16 @@
         else renderLiveFrame();
       } else if (tab === 'phantom') {
         if (!state.phantom) {
-          const r = await fetch('/api/phantom');
-          state.phantom = await r.json();
+          const meta = document.getElementById('ph-meta');
+          meta.textContent = 'Loading phantom spin arrays...';
+          try {
+            const p = await (await fetch('/api/phantom')).json();
+            if (p.error) throw new Error(p.error);
+            state.phantom = p;
+          } catch (err) {
+            meta.textContent = 'Phantom unavailable. ' + err.message;
+            return;
+          }
         }
         renderPhantomTab();
       } else if (tab === 'seq') {
@@ -878,7 +886,8 @@
     document.getElementById('btn-inspect-seq').onclick = () => {
       if (state.liveData) {
         state.activeSeqName = state.liveData.seq_file;
-        state.sqTR = 150 + state.liveData.frames[state.liveFrameIdx].shots_done;
+        const seq = state.seqs[state.activeSeqName];
+        state.sqTR = seq ? seq.nDum + state.liveData.frames[state.liveFrameIdx].shots_done : null;
       }
       switchTab('seq');
     };
@@ -951,15 +960,15 @@
         drawMotionAux(aux.ctx, aux.w, aux.h, d.extra_info.motion_curve, f.shots_done);
         document.getElementById('lv-extra-caption').textContent = 'Solid: True Head Pose | Dots: Orbital Navigator Estimate per TR';
       } else {
-        document.getElementById('lv-aux-title').textContent = `Pulse · TR ${150 + f.shots_done}`;
         const seqObj = state.seqs[d.seq_file];
+        document.getElementById('lv-aux-title').textContent = seqObj ? `Pulse · TR ${seqObj.nDum + f.shots_done}` : 'Pulse';
         if (seqObj) {
           const trIdx0 = Math.min(seqObj.trs.length - 1, seqObj.firstImgTR - 1 + f.shots_done - 1);
           drawMiniPulse(aux.ctx, aux.w, aux.h, seqObj, trIdx0);
         }
         document.getElementById('lv-extra-caption').textContent = d.extra_info?.true_system
           ? `True HW: ${d.extra_info.true_system}`
-          : `${d.seq_file} | 150 dummy TRs + ${d.n_shots} imaging TRs`;
+          : `${d.seq_file} | ${seqObj ? `${seqObj.nDum} dummy TRs + ` : ''}${d.n_shots} imaging TRs`;
       }
     }
 
@@ -1050,7 +1059,7 @@
 
       ctx.fillStyle = '#fbbf24';
       ctx.font = '11px ui-monospace, monospace';
-      ctx.fillText('150 Dummy TRs (ADC OFF)', padL + 8, padT + 14);
+      ctx.fillText(`${ss.n_dummy} Dummy TRs (ADC OFF)`, padL + 8, padT + 14);
       ctx.fillStyle = '#34d399';
       ctx.fillText('Imaging TRs (ADC ON)', xImg + 8, padT + 14);
 
@@ -1286,7 +1295,7 @@
         btnBox.appendChild(b);
       });
 
-      state.sqTR = Math.max(1, Math.min(seq.trs.length, state.sqTR));
+      state.sqTR = Math.max(1, Math.min(seq.trs.length, state.sqTR ?? seq.firstImgTR));
       document.getElementById('sq-tr-slider').max = seq.trs.length;
       document.getElementById('sq-tr-slider').value = state.sqTR;
       document.getElementById('sq-tr-num').value = state.sqTR;

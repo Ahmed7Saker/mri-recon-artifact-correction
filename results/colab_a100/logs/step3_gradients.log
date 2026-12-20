@@ -1,120 +1,121 @@
 === step3_gradients ===
+Simulator: MRzeroCore 1.6.0 (spoiled GRE, FID graph)
 [none] true       : x: delay 0 us, eddy none; y: delay 0 us, eddy none
-[none] calibrated : x: delay 0.0535 us, eddy -1.27 % @ 0.0471 ms + 1 % @ 0.0574 ms; y: delay 0.0184 us, eddy -0.177 % @ 0.3 ms + 0.152 % @ 0.374 ms   (17.6 s)
-  [cartesian] simulated in 0.7 s
-    clean: data-only estimate delay_x_us -1.81, delay_y_us -1.81, eddy_pct 0 (73 trial reconstructions, 12.3 s)
-      smoothing none    NRMSE own: uncorrected 0.15 %  calibrated 0.15 %  data-only 0.18 %  ideal 0.18 %
-      smoothing mild    NRMSE own: uncorrected 2.89 %  calibrated 2.89 %  data-only 2.89 %  ideal 2.89 %
-      smoothing hamming NRMSE own: uncorrected 5.71 %  calibrated 5.71 %  data-only 5.72 %  ideal 5.72 %
-    noisy: data-only estimate delay_x_us -1.81, delay_y_us -1.81, eddy_pct 0 (73 trial reconstructions, 12.1 s)
+[none] calibrated : x: delay 0.0535 us, eddy -1.27 % @ 0.0471 ms + 1 % @ 0.0574 ms; y: delay 0.0184 us, eddy -0.177 % @ 0.3 ms + 0.152 % @ 0.374 ms   (18.1 s)
+  [cartesian] simulated in 2.5 s
+    clean: data-only estimate delay_x_us -1.81, delay_y_us -1.81, eddy_pct 0 (73 trial reconstructions, 13.8 s)
+      smoothing none    NRMSE own: uncorrected 0.11 %  calibrated 0.12 %  data-only 0.14 %  ideal 0.14 %
+      smoothing mild    NRMSE own: uncorrected 2.88 %  calibrated 2.88 %  data-only 2.88 %  ideal 2.88 %
+      smoothing hamming NRMSE own: uncorrected 5.69 %  calibrated 5.69 %  data-only 5.70 %  ideal 5.70 %
+    noisy: data-only estimate delay_x_us -1.81, delay_y_us -1.81, eddy_pct 0 (73 trial reconstructions, 13.3 s)
       smoothing none    NRMSE own: uncorrected 4.09 %  calibrated 4.09 %  data-only 4.08 %  ideal 4.09 %
       smoothing mild    NRMSE own: uncorrected 4.03 %  calibrated 4.03 %  data-only 4.03 %  ideal 4.03 %
-      smoothing hamming NRMSE own: uncorrected 5.86 %  calibrated 5.86 %  data-only 5.87 %  ideal 5.87 %
-  [radial   ] simulated in 0.8 s
-    clean: data-only estimate delay_x_us -0.00233, delay_y_us -0.00236, eddy_pct 0.00137 (27 trial reconstructions, 9.5 s)
-      smoothing none    NRMSE own: uncorrected 0.50 %  calibrated 0.50 %  data-only 0.50 %  ideal 0.50 %
-      smoothing mild    NRMSE own: uncorrected 2.30 %  calibrated 2.30 %  data-only 2.30 %  ideal 2.30 %
-      smoothing hamming NRMSE own: uncorrected 5.48 %  calibrated 5.48 %  data-only 5.48 %  ideal 5.48 %
-    noisy: data-only estimate delay_x_us -0.00184, delay_y_us -0.00191, eddy_pct 0 (27 trial reconstructions, 9.4 s)
-      smoothing none    NRMSE own: uncorrected 2.98 %  calibrated 2.99 %  data-only 2.98 %  ideal 2.98 %
-      smoothing mild    NRMSE own: uncorrected 3.08 %  calibrated 3.09 %  data-only 3.08 %  ideal 3.08 %
-      smoothing hamming NRMSE own: uncorrected 5.54 %  calibrated 5.54 %  data-only 5.54 %  ideal 5.54 %
-  [spiral   ] simulated in 0.4 s
-    clean: data-only estimate delay_x_us 0.037, delay_y_us 0.037, eddy_pct 0 (93 trial reconstructions, 20.8 s)
-      smoothing none    NRMSE own: uncorrected 1.14 %  calibrated 1.14 %  data-only 1.17 %  ideal 1.14 %
-      smoothing mild    NRMSE own: uncorrected 2.56 %  calibrated 2.56 %  data-only 2.57 %  ideal 2.56 %
-      smoothing hamming NRMSE own: uncorrected 5.83 %  calibrated 5.82 %  data-only 5.82 %  ideal 5.83 %
-    noisy: data-only estimate delay_x_us -0.148, delay_y_us -0.148, eddy_pct 0 (93 trial reconstructions, 20.8 s)
-      smoothing none    NRMSE own: uncorrected 5.04 %  calibrated 5.04 %  data-only 5.08 %  ideal 5.04 %
-      smoothing mild    NRMSE own: uncorrected 4.51 %  calibrated 4.51 %  data-only 4.57 %  ideal 4.51 %
-      smoothing hamming NRMSE own: uncorrected 6.09 %  calibrated 6.08 %  data-only 6.19 %  ideal 6.09 %
+      smoothing hamming NRMSE own: uncorrected 5.84 %  calibrated 5.84 %  data-only 5.85 %  ideal 5.85 %
+  [radial   ] simulated in 3.2 s
+    clean: data-only estimate delay_x_us -0.00231, delay_y_us -0.00244, eddy_pct 0.00137 (27 trial reconstructions, 11.3 s)
+      smoothing none    NRMSE own: uncorrected 0.43 %  calibrated 0.43 %  data-only 0.43 %  ideal 0.43 %
+      smoothing mild    NRMSE own: uncorrected 2.29 %  calibrated 2.29 %  data-only 2.29 %  ideal 2.29 %
+      smoothing hamming NRMSE own: uncorrected 5.46 %  calibrated 5.45 %  data-only 5.46 %  ideal 5.46 %
+    noisy: data-only estimate delay_x_us -0.00178, delay_y_us -0.002, eddy_pct 0 (27 trial reconstructions, 11.1 s)
+      smoothing none    NRMSE own: uncorrected 2.97 %  calibrated 2.98 %  data-only 2.97 %  ideal 2.97 %
+      smoothing mild    NRMSE own: uncorrected 3.07 %  calibrated 3.08 %  data-only 3.07 %  ideal 3.07 %
+      smoothing hamming NRMSE own: uncorrected 5.51 %  calibrated 5.51 %  data-only 5.51 %  ideal 5.51 %
+  [spiral   ] simulated in 2.4 s
+    clean: data-only estimate delay_x_us 0.037, delay_y_us 0.037, eddy_pct 0 (93 trial reconstructions, 23.7 s)
+      smoothing none    NRMSE own: uncorrected 0.80 %  calibrated 0.81 %  data-only 0.82 %  ideal 0.80 %
+      smoothing mild    NRMSE own: uncorrected 2.42 %  calibrated 2.42 %  data-only 2.43 %  ideal 2.42 %
+      smoothing hamming NRMSE own: uncorrected 5.65 %  calibrated 5.65 %  data-only 5.64 %  ideal 5.65 %
+    noisy: data-only estimate delay_x_us -0.148, delay_y_us -0.148, eddy_pct 0 (93 trial reconstructions, 23.7 s)
+      smoothing none    NRMSE own: uncorrected 5.00 %  calibrated 5.00 %  data-only 5.05 %  ideal 5.00 %
+      smoothing mild    NRMSE own: uncorrected 4.45 %  calibrated 4.45 %  data-only 4.52 %  ideal 4.45 %
+      smoothing hamming NRMSE own: uncorrected 5.92 %  calibrated 5.92 %  data-only 6.04 %  ideal 5.92 %
 [mild] true       : x: delay 1 us, eddy 0.2 % @ 0.1 ms + 0.1 % @ 1 ms; y: delay 0.6 us, eddy 0.15 % @ 0.1 ms + 0.08 % @ 1 ms
-[mild] calibrated : x: delay 0.979 us, eddy 0.263 % @ 0.0525 ms + 0.153 % @ 0.55 ms; y: delay 0.611 us, eddy 0.145 % @ 0.0609 ms + 0.0914 % @ 0.852 ms   (8.3 s)
-  [cartesian] simulated in 0.7 s
-    clean: data-only estimate delay_x_us -1.81, delay_y_us -1.81, eddy_pct 0 (73 trial reconstructions, 11.9 s)
-      smoothing none    NRMSE own: uncorrected 0.39 %  calibrated 0.14 %  data-only 0.41 %  ideal 0.14 %
-      smoothing mild    NRMSE own: uncorrected 2.91 %  calibrated 2.89 %  data-only 2.91 %  ideal 2.89 %
-      smoothing hamming NRMSE own: uncorrected 5.72 %  calibrated 5.71 %  data-only 5.73 %  ideal 5.71 %
-    noisy: data-only estimate delay_x_us -1.81, delay_y_us -1.81, eddy_pct 0 (73 trial reconstructions, 11.9 s)
-      smoothing none    NRMSE own: uncorrected 4.07 %  calibrated 4.06 %  data-only 4.06 %  ideal 4.06 %
+[mild] calibrated : x: delay 0.979 us, eddy 0.263 % @ 0.0525 ms + 0.153 % @ 0.55 ms; y: delay 0.611 us, eddy 0.145 % @ 0.0609 ms + 0.0914 % @ 0.852 ms   (8.1 s)
+  [cartesian] simulated in 2.9 s
+    clean: data-only estimate delay_x_us -1.81, delay_y_us -1.81, eddy_pct 0 (73 trial reconstructions, 13.6 s)
+      smoothing none    NRMSE own: uncorrected 0.40 %  calibrated 0.11 %  data-only 0.42 %  ideal 0.11 %
+      smoothing mild    NRMSE own: uncorrected 2.91 %  calibrated 2.88 %  data-only 2.91 %  ideal 2.88 %
+      smoothing hamming NRMSE own: uncorrected 5.70 %  calibrated 5.69 %  data-only 5.71 %  ideal 5.69 %
+    noisy: data-only estimate delay_x_us -1.81, delay_y_us -1.81, eddy_pct 0 (73 trial reconstructions, 13.3 s)
+      smoothing none    NRMSE own: uncorrected 4.08 %  calibrated 4.06 %  data-only 4.07 %  ideal 4.06 %
       smoothing mild    NRMSE own: uncorrected 4.05 %  calibrated 4.03 %  data-only 4.05 %  ideal 4.03 %
-      smoothing hamming NRMSE own: uncorrected 5.89 %  calibrated 5.88 %  data-only 5.90 %  ideal 5.88 %
-  [radial   ] simulated in 1.0 s
-    clean: data-only estimate delay_x_us 1.39, delay_y_us 0.903, eddy_pct 0 (27 trial reconstructions, 9.0 s)
-      smoothing none    NRMSE own: uncorrected 5.06 %  calibrated 0.74 %  data-only 0.75 %  ideal 0.61 %
-      smoothing mild    NRMSE own: uncorrected 5.52 %  calibrated 2.35 %  data-only 2.37 %  ideal 2.33 %
-      smoothing hamming NRMSE own: uncorrected 7.53 %  calibrated 5.50 %  data-only 5.51 %  ideal 5.49 %
-    noisy: data-only estimate delay_x_us 1.39, delay_y_us 0.904, eddy_pct 0 (27 trial reconstructions, 9.2 s)
-      smoothing none    NRMSE own: uncorrected 5.93 %  calibrated 3.10 %  data-only 3.08 %  ideal 3.05 %
-      smoothing mild    NRMSE own: uncorrected 5.96 %  calibrated 3.18 %  data-only 3.17 %  ideal 3.14 %
-      smoothing hamming NRMSE own: uncorrected 7.59 %  calibrated 5.57 %  data-only 5.56 %  ideal 5.54 %
-  [spiral   ] simulated in 0.5 s
-    clean: data-only estimate delay_x_us 0.222, delay_y_us 0.222, eddy_pct 0 (93 trial reconstructions, 20.7 s)
-      smoothing none    NRMSE own: uncorrected 5.36 %  calibrated 1.14 %  data-only 4.17 %  ideal 1.14 %
-      smoothing mild    NRMSE own: uncorrected 5.77 %  calibrated 2.56 %  data-only 4.70 %  ideal 2.56 %
-      smoothing hamming NRMSE own: uncorrected 7.85 %  calibrated 5.82 %  data-only 7.11 %  ideal 5.82 %
-    noisy: data-only estimate delay_x_us 0.222, delay_y_us 0.222, eddy_pct 0 (93 trial reconstructions, 20.6 s)
-      smoothing none    NRMSE own: uncorrected 7.17 %  calibrated 5.04 %  data-only 6.35 %  ideal 5.04 %
-      smoothing mild    NRMSE own: uncorrected 6.82 %  calibrated 4.51 %  data-only 5.95 %  ideal 4.50 %
-      smoothing hamming NRMSE own: uncorrected 8.04 %  calibrated 6.07 %  data-only 7.32 %  ideal 6.07 %
+      smoothing hamming NRMSE own: uncorrected 5.87 %  calibrated 5.86 %  data-only 5.88 %  ideal 5.86 %
+  [radial   ] simulated in 3.6 s
+    clean: data-only estimate delay_x_us 1.39, delay_y_us 0.903, eddy_pct 0 (27 trial reconstructions, 10.9 s)
+      smoothing none    NRMSE own: uncorrected 5.04 %  calibrated 0.71 %  data-only 0.74 %  ideal 0.57 %
+      smoothing mild    NRMSE own: uncorrected 5.50 %  calibrated 2.34 %  data-only 2.37 %  ideal 2.32 %
+      smoothing hamming NRMSE own: uncorrected 7.50 %  calibrated 5.47 %  data-only 5.49 %  ideal 5.47 %
+    noisy: data-only estimate delay_x_us 1.39, delay_y_us 0.904, eddy_pct 0 (27 trial reconstructions, 11.0 s)
+      smoothing none    NRMSE own: uncorrected 5.92 %  calibrated 3.10 %  data-only 3.08 %  ideal 3.05 %
+      smoothing mild    NRMSE own: uncorrected 5.94 %  calibrated 3.17 %  data-only 3.17 %  ideal 3.13 %
+      smoothing hamming NRMSE own: uncorrected 7.56 %  calibrated 5.54 %  data-only 5.54 %  ideal 5.52 %
+  [spiral   ] simulated in 2.6 s
+    clean: data-only estimate delay_x_us 0.222, delay_y_us 0.222, eddy_pct 0 (93 trial reconstructions, 23.6 s)
+      smoothing none    NRMSE own: uncorrected 5.44 %  calibrated 0.80 %  data-only 4.24 %  ideal 0.80 %
+      smoothing mild    NRMSE own: uncorrected 5.85 %  calibrated 2.42 %  data-only 4.76 %  ideal 2.43 %
+      smoothing hamming NRMSE own: uncorrected 7.82 %  calibrated 5.65 %  data-only 7.06 %  ideal 5.65 %
+    noisy: data-only estimate delay_x_us 0.222, delay_y_us 0.222, eddy_pct 0 (93 trial reconstructions, 23.7 s)
+      smoothing none    NRMSE own: uncorrected 7.24 %  calibrated 5.00 %  data-only 6.41 %  ideal 5.00 %
+      smoothing mild    NRMSE own: uncorrected 6.89 %  calibrated 4.44 %  data-only 6.01 %  ideal 4.44 %
+      smoothing hamming NRMSE own: uncorrected 8.01 %  calibrated 5.91 %  data-only 7.27 %  ideal 5.91 %
 [moderate] true       : x: delay 2.5 us, eddy 0.4 % @ 0.1 ms + 0.25 % @ 1 ms; y: delay 1.5 us, eddy 0.3 % @ 0.1 ms + 0.2 % @ 1 ms
-[moderate] calibrated : x: delay 2.51 us, eddy 0.386 % @ 0.095 ms + 0.259 % @ 0.932 ms; y: delay 1.49 us, eddy 0.287 % @ 0.0769 ms + 0.236 % @ 0.894 ms   (6.8 s)
-  [cartesian] simulated in 0.7 s
-    clean: data-only estimate delay_x_us -1.81, delay_y_us -1.81, eddy_pct 0 (73 trial reconstructions, 11.7 s)
-      smoothing none    NRMSE own: uncorrected 0.95 %  calibrated 0.14 %  data-only 0.96 %  ideal 0.13 %
-      smoothing mild    NRMSE own: uncorrected 3.02 %  calibrated 2.88 %  data-only 3.03 %  ideal 2.88 %
-      smoothing hamming NRMSE own: uncorrected 5.77 %  calibrated 5.71 %  data-only 5.78 %  ideal 5.71 %
-    noisy: data-only estimate delay_x_us -1.81, delay_y_us -1.81, eddy_pct 0 (73 trial reconstructions, 12.0 s)
-      smoothing none    NRMSE own: uncorrected 4.13 %  calibrated 4.04 %  data-only 4.13 %  ideal 4.04 %
-      smoothing mild    NRMSE own: uncorrected 4.13 %  calibrated 4.03 %  data-only 4.13 %  ideal 4.03 %
-      smoothing hamming NRMSE own: uncorrected 5.93 %  calibrated 5.86 %  data-only 5.94 %  ideal 5.86 %
-  [radial   ] simulated in 1.0 s
-    clean: data-only estimate delay_x_us 3.37, delay_y_us 2.19, eddy_pct 0 (27 trial reconstructions, 9.2 s)
-      smoothing none    NRMSE own: uncorrected 14.08 %  calibrated 0.66 %  data-only 1.33 %  ideal 0.65 %
-      smoothing mild    NRMSE own: uncorrected 14.26 %  calibrated 2.34 %  data-only 2.59 %  ideal 2.34 %
-      smoothing hamming NRMSE own: uncorrected 15.30 %  calibrated 5.50 %  data-only 5.58 %  ideal 5.50 %
-    noisy: data-only estimate delay_x_us 3.37, delay_y_us 2.19, eddy_pct 0 (27 trial reconstructions, 9.0 s)
-      smoothing none    NRMSE own: uncorrected 14.40 %  calibrated 2.99 %  data-only 3.21 %  ideal 2.99 %
-      smoothing mild    NRMSE own: uncorrected 14.42 %  calibrated 3.10 %  data-only 3.30 %  ideal 3.10 %
-      smoothing hamming NRMSE own: uncorrected 15.33 %  calibrated 5.55 %  data-only 5.64 %  ideal 5.55 %
-  [spiral   ] simulated in 0.5 s
-    clean: data-only estimate delay_x_us 0.593, delay_y_us 0.593, eddy_pct 0 (93 trial reconstructions, 20.7 s)
-      smoothing none    NRMSE own: uncorrected 12.67 %  calibrated 1.14 %  data-only 9.55 %  ideal 1.14 %
-      smoothing mild    NRMSE own: uncorrected 12.78 %  calibrated 2.56 %  data-only 9.75 %  ideal 2.56 %
-      smoothing hamming NRMSE own: uncorrected 13.64 %  calibrated 5.82 %  data-only 10.98 %  ideal 5.83 %
-    noisy: data-only estimate delay_x_us 0.593, delay_y_us 0.593, eddy_pct 0 (93 trial reconstructions, 20.8 s)
-      smoothing none    NRMSE own: uncorrected 13.46 %  calibrated 5.03 %  data-only 10.63 %  ideal 5.03 %
-      smoothing mild    NRMSE own: uncorrected 13.24 %  calibrated 4.48 %  data-only 10.37 %  ideal 4.48 %
-      smoothing hamming NRMSE own: uncorrected 13.74 %  calibrated 6.07 %  data-only 11.12 %  ideal 6.07 %
+[moderate] calibrated : x: delay 2.51 us, eddy 0.386 % @ 0.095 ms + 0.259 % @ 0.932 ms; y: delay 1.49 us, eddy 0.287 % @ 0.0769 ms + 0.236 % @ 0.894 ms   (8.0 s)
+  [cartesian] simulated in 2.9 s
+    clean: data-only estimate delay_x_us -1.81, delay_y_us -1.81, eddy_pct 0 (73 trial reconstructions, 13.2 s)
+      smoothing none    NRMSE own: uncorrected 0.97 %  calibrated 0.10 %  data-only 0.98 %  ideal 0.09 %
+      smoothing mild    NRMSE own: uncorrected 3.03 %  calibrated 2.88 %  data-only 3.03 %  ideal 2.88 %
+      smoothing hamming NRMSE own: uncorrected 5.75 %  calibrated 5.69 %  data-only 5.76 %  ideal 5.69 %
+    noisy: data-only estimate delay_x_us -1.81, delay_y_us -1.81, eddy_pct 0 (73 trial reconstructions, 13.1 s)
+      smoothing none    NRMSE own: uncorrected 4.14 %  calibrated 4.04 %  data-only 4.13 %  ideal 4.04 %
+      smoothing mild    NRMSE own: uncorrected 4.14 %  calibrated 4.02 %  data-only 4.14 %  ideal 4.02 %
+      smoothing hamming NRMSE own: uncorrected 5.91 %  calibrated 5.84 %  data-only 5.92 %  ideal 5.84 %
+  [radial   ] simulated in 3.6 s
+    clean: data-only estimate delay_x_us 3.37, delay_y_us 2.19, eddy_pct 0 (27 trial reconstructions, 11.1 s)
+      smoothing none    NRMSE own: uncorrected 14.05 %  calibrated 0.61 %  data-only 1.35 %  ideal 0.60 %
+      smoothing mild    NRMSE own: uncorrected 14.22 %  calibrated 2.33 %  data-only 2.60 %  ideal 2.33 %
+      smoothing hamming NRMSE own: uncorrected 15.26 %  calibrated 5.47 %  data-only 5.57 %  ideal 5.47 %
+    noisy: data-only estimate delay_x_us 3.37, delay_y_us 2.19, eddy_pct 0 (27 trial reconstructions, 11.2 s)
+      smoothing none    NRMSE own: uncorrected 14.36 %  calibrated 2.98 %  data-only 3.22 %  ideal 2.98 %
+      smoothing mild    NRMSE own: uncorrected 14.39 %  calibrated 3.09 %  data-only 3.31 %  ideal 3.09 %
+      smoothing hamming NRMSE own: uncorrected 15.29 %  calibrated 5.52 %  data-only 5.62 %  ideal 5.52 %
+  [spiral   ] simulated in 2.7 s
+    clean: data-only estimate delay_x_us 0.593, delay_y_us 0.593, eddy_pct 0 (93 trial reconstructions, 23.6 s)
+      smoothing none    NRMSE own: uncorrected 12.81 %  calibrated 0.81 %  data-only 9.69 %  ideal 0.81 %
+      smoothing mild    NRMSE own: uncorrected 12.91 %  calibrated 2.43 %  data-only 9.88 %  ideal 2.43 %
+      smoothing hamming NRMSE own: uncorrected 13.71 %  calibrated 5.65 %  data-only 11.03 %  ideal 5.66 %
+    noisy: data-only estimate delay_x_us 0.593, delay_y_us 0.593, eddy_pct 0 (93 trial reconstructions, 23.6 s)
+      smoothing none    NRMSE own: uncorrected 13.60 %  calibrated 4.99 %  data-only 10.76 %  ideal 4.99 %
+      smoothing mild    NRMSE own: uncorrected 13.38 %  calibrated 4.42 %  data-only 10.50 %  ideal 4.42 %
+      smoothing hamming NRMSE own: uncorrected 13.82 %  calibrated 5.91 %  data-only 11.17 %  ideal 5.91 %
 [strong] true       : x: delay 5 us, eddy 0.8 % @ 0.1 ms + 0.5 % @ 1 ms; y: delay 3 us, eddy 0.6 % @ 0.1 ms + 0.4 % @ 1 ms
-[strong] calibrated : x: delay 5.02 us, eddy 0.773 % @ 0.107 ms + 0.493 % @ 0.97 ms; y: delay 3.01 us, eddy 0.591 % @ 0.113 ms + 0.376 % @ 1.07 ms   (7.2 s)
-  [cartesian] simulated in 0.7 s
-    clean: data-only estimate delay_x_us -1.81, delay_y_us -1.81, eddy_pct 0 (73 trial reconstructions, 12.4 s)
-      smoothing none    NRMSE own: uncorrected 1.89 %  calibrated 0.14 %  data-only 1.90 %  ideal 0.14 %
-      smoothing mild    NRMSE own: uncorrected 3.38 %  calibrated 2.88 %  data-only 3.38 %  ideal 2.88 %
-      smoothing hamming NRMSE own: uncorrected 5.92 %  calibrated 5.70 %  data-only 5.93 %  ideal 5.70 %
-    noisy: data-only estimate delay_x_us -1.81, delay_y_us -1.81, eddy_pct 0 (73 trial reconstructions, 11.9 s)
-      smoothing none    NRMSE own: uncorrected 4.44 %  calibrated 4.09 %  data-only 4.43 %  ideal 4.09 %
-      smoothing mild    NRMSE own: uncorrected 4.38 %  calibrated 4.02 %  data-only 4.38 %  ideal 4.02 %
-      smoothing hamming NRMSE own: uncorrected 6.08 %  calibrated 5.88 %  data-only 6.10 %  ideal 5.88 %
-  [radial   ] simulated in 1.0 s
-    clean: data-only estimate delay_x_us 6.74, delay_y_us 4.38, eddy_pct 0 (27 trial reconstructions, 9.2 s)
-      smoothing none    NRMSE own: uncorrected 31.48 %  calibrated 0.77 %  data-only 2.43 %  ideal 0.71 %
-      smoothing mild    NRMSE own: uncorrected 31.56 %  calibrated 2.37 %  data-only 3.22 %  ideal 2.36 %
-      smoothing hamming NRMSE own: uncorrected 32.19 %  calibrated 5.51 %  data-only 5.82 %  ideal 5.51 %
-    noisy: data-only estimate delay_x_us 6.74, delay_y_us 4.38, eddy_pct 0 (27 trial reconstructions, 9.2 s)
-      smoothing none    NRMSE own: uncorrected 31.58 %  calibrated 3.06 %  data-only 3.83 %  ideal 3.04 %
-      smoothing mild    NRMSE own: uncorrected 31.62 %  calibrated 3.16 %  data-only 3.84 %  ideal 3.14 %
-      smoothing hamming NRMSE own: uncorrected 32.20 %  calibrated 5.59 %  data-only 5.89 %  ideal 5.58 %
-  [spiral   ] simulated in 0.5 s
-    clean: data-only estimate delay_x_us 1.15, delay_y_us 1.15, eddy_pct 0 (93 trial reconstructions, 20.6 s)
-      smoothing none    NRMSE own: uncorrected 23.59 %  calibrated 1.18 %  data-only 18.31 %  ideal 1.17 %
-      smoothing mild    NRMSE own: uncorrected 23.58 %  calibrated 2.56 %  data-only 18.35 %  ideal 2.56 %
-      smoothing hamming NRMSE own: uncorrected 23.79 %  calibrated 5.83 %  data-only 18.84 %  ideal 5.83 %
-    noisy: data-only estimate delay_x_us 1.15, delay_y_us 1.15, eddy_pct 0 (93 trial reconstructions, 20.6 s)
-      smoothing none    NRMSE own: uncorrected 23.90 %  calibrated 5.01 %  data-only 18.77 %  ideal 5.01 %
-      smoothing mild    NRMSE own: uncorrected 23.75 %  calibrated 4.48 %  data-only 18.61 %  ideal 4.48 %
-      smoothing hamming NRMSE own: uncorrected 23.82 %  calibrated 6.07 %  data-only 18.89 %  ideal 6.08 %
+[strong] calibrated : x: delay 5.02 us, eddy 0.773 % @ 0.107 ms + 0.493 % @ 0.97 ms; y: delay 3.01 us, eddy 0.591 % @ 0.113 ms + 0.376 % @ 1.07 ms   (8.0 s)
+  [cartesian] simulated in 2.8 s
+    clean: data-only estimate delay_x_us -1.81, delay_y_us -1.81, eddy_pct 0 (73 trial reconstructions, 13.3 s)
+      smoothing none    NRMSE own: uncorrected 1.91 %  calibrated 0.12 %  data-only 1.92 %  ideal 0.11 %
+      smoothing mild    NRMSE own: uncorrected 3.39 %  calibrated 2.88 %  data-only 3.40 %  ideal 2.88 %
+      smoothing hamming NRMSE own: uncorrected 5.91 %  calibrated 5.68 %  data-only 5.92 %  ideal 5.68 %
+    noisy: data-only estimate delay_x_us -1.81, delay_y_us -1.81, eddy_pct 0 (73 trial reconstructions, 13.3 s)
+      smoothing none    NRMSE own: uncorrected 4.45 %  calibrated 4.09 %  data-only 4.45 %  ideal 4.09 %
+      smoothing mild    NRMSE own: uncorrected 4.39 %  calibrated 4.02 %  data-only 4.39 %  ideal 4.02 %
+      smoothing hamming NRMSE own: uncorrected 6.07 %  calibrated 5.86 %  data-only 6.08 %  ideal 5.86 %
+  [radial   ] simulated in 3.6 s
+    clean: data-only estimate delay_x_us 6.74, delay_y_us 4.38, eddy_pct 0 (27 trial reconstructions, 11.1 s)
+      smoothing none    NRMSE own: uncorrected 31.43 %  calibrated 0.74 %  data-only 2.47 %  ideal 0.67 %
+      smoothing mild    NRMSE own: uncorrected 31.51 %  calibrated 2.36 %  data-only 3.25 %  ideal 2.35 %
+      smoothing hamming NRMSE own: uncorrected 32.14 %  calibrated 5.48 %  data-only 5.81 %  ideal 5.48 %
+    noisy: data-only estimate delay_x_us 6.74, delay_y_us 4.38, eddy_pct 0 (27 trial reconstructions, 11.2 s)
+      smoothing none    NRMSE own: uncorrected 31.53 %  calibrated 3.06 %  data-only 3.85 %  ideal 3.04 %
+      smoothing mild    NRMSE own: uncorrected 31.57 %  calibrated 3.15 %  data-only 3.86 %  ideal 3.13 %
+      smoothing hamming NRMSE own: uncorrected 32.15 %  calibrated 5.56 %  data-only 5.88 %  ideal 5.55 %
+  [spiral   ] simulated in 2.6 s
+    clean: data-only estimate delay_x_us 1.15, delay_y_us 1.15, eddy_pct 0 (93 trial reconstructions, 23.6 s)
+      smoothing none    NRMSE own: uncorrected 23.75 %  calibrated 0.86 %  data-only 18.47 %  ideal 0.86 %
+      smoothing mild    NRMSE own: uncorrected 23.74 %  calibrated 2.43 %  data-only 18.51 %  ideal 2.43 %
+      smoothing hamming NRMSE own: uncorrected 23.92 %  calibrated 5.66 %  data-only 18.95 %  ideal 5.66 %
+    noisy: data-only estimate delay_x_us 1.15, delay_y_us 1.15, eddy_pct 0 (93 trial reconstructions, 23.5 s)
+      smoothing none    NRMSE own: uncorrected 24.07 %  calibrated 4.97 %  data-only 18.93 %  ideal 4.97 %
+      smoothing mild    NRMSE own: uncorrected 23.91 %  calibrated 4.42 %  data-only 18.77 %  ideal 4.42 %
+      smoothing hamming NRMSE own: uncorrected 23.94 %  calibrated 5.91 %  data-only 19.00 %  ideal 5.91 %
 saved outputs/step3_gradients/step3_results.csv (288 rows)
 saved outputs/step3_gradients/step3_estimates.csv (32 rows)
 saved outputs/step3_gradients/step3_images.png

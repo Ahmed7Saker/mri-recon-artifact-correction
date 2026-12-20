@@ -28,7 +28,7 @@ rows, md = [], ["# Summary", "",
                 "best image this design can give (square k-space for Cartesian, disk for radial and spiral). Common "
                 "truth uses full square k-space at each design's TE. For Cartesian, a = b.",
                 "- **clean** = no noise (shows only the imperfection); **noisy** = with receiver noise (SNR about 30), "
-                "which alone gives about 3-5 % error.",
+                "which alone gives an error of a few percent.",
                 "- **smoothing**: none / mild (fades the outer 30 % of k-space) / hamming (strong). Less noise, more blur.",
                 "- **uncorrected** = imperfection present, nothing done. **ideal** = corrected with the TRUE values "
                 "(impossible on a real scanner, only the target). Every other column is a real correction that "

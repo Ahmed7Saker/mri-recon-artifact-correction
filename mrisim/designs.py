@@ -93,11 +93,11 @@ class Phantom:
         self.keep = self.pd > 0
         self._contrast = {}
 
-    def contrast(self, TE):
+    def contrast(self, TE, device=None):
         """Ideal MRzero image at the first imaging excitation, before k-space filtering."""
         if TE not in self._contrast:
             fine = np.zeros_like(self.pd)
-            fine[self.keep] = mrzero.voxel_magnitudes(self.cfg, self.PD, self.T1, self.T2, TE)[0]
+            fine[self.keep] = mrzero.voxel_magnitudes(self.cfg, self.PD, self.T1, self.T2, TE, device=device)[0]
             self._contrast[TE] = fine
         return self._contrast[TE]
 

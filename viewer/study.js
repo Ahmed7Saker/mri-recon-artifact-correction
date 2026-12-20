@@ -362,9 +362,10 @@ function createStudy(state, tools) {
     const summary = !$('overview').hidden;
     const c=current(),s=settings(),step=summary?state.results.summary:state.results.steps[c.id];
     const rows=(step?.rows||[]).filter(r=>summary || (r.noise===s.noise && r.smoothing===s.smoothing && (!c.key || r[c.key]===s.severity)));
-    $('step-source-tag').textContent=(step?.source==='outputs'?'Local batch':'Colab A100') + (step?.log?.includes('Simulator: MRzeroCore')?' · MRzero':' · Archive');
-    $('step-log-view').textContent=(summary?step.explained:step.log)||'No log captured.';
-    $('log-title').textContent=summary?'Results explained':'Execution log';
+    const missing=!step?.rows?.length;
+    $('step-source-tag').textContent=missing?'No results yet':step.source==='outputs'?'Local batch':'Colab';
+    $('step-log-view').textContent=(summary?step.markdown:step.log)||'No log captured.';
+    $('log-title').textContent=summary?'Summary tables':'Execution log';
     $('data-title').textContent='All measurements ('+rows.length+')';
     $('step-thead').replaceChildren();
     $('step-tbody').replaceChildren();
@@ -399,7 +400,8 @@ function createStudy(state, tools) {
     const metric=$('metric-select').value;
     const max=metric.startsWith('ssim')?1:Math.max(...rows.map(r=>r[metric]),0.001);
     $('bars').replaceChildren();
-    if (!rows.length) $('bars').textContent='No matching batch measurements. The scan above uses the full simulation grid.';
+    if (!rows.length) $('bars').textContent=missing?'No batch results yet. Run the Colab notebook and unzip results.zip into results/colab_a100.':
+      'No matching batch measurements. The scan above uses the full simulation grid.';
     else for (const d of designs) {
       const block=document.createElement('div');
       block.innerHTML='<strong>'+icon(d)+cap(d)+'</strong>';

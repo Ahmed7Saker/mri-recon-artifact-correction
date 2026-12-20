@@ -251,14 +251,12 @@ def load_all_results_payload():
     sum_source = "outputs" if os.path.isfile(os.path.join(OUTPUTS_DIR, "summary", "summary.csv")) else "colab_a100"
     sum_dir = os.path.join(OUTPUTS_DIR if sum_source == "outputs" else DEFAULT_RESULTS_DIR, "summary")
     sum_md_path = os.path.join(sum_dir, "summary.md")
-    explained_path = os.path.join(DEFAULT_RESULTS_DIR, "RESULTS_EXPLAINED.md")
     return {
         "steps": steps_data,
         "summary": {
             "source": sum_source,
             "rows": read_csv_rows(os.path.join(sum_dir, "summary.csv")),
             "markdown": open(sum_md_path, "r", encoding="utf-8").read() if os.path.isfile(sum_md_path) else "",
-            "explained": open(explained_path, "r", encoding="utf-8").read() if os.path.isfile(explained_path) else "",
         },
     }
 
@@ -286,11 +284,14 @@ def get_phantom_payload():
         pd_128 = ph.pd[::s, ::s]
         t1_128 = ph.t1[::s, ::s]
         t2_128 = ph.t2[::s, ::s]
-        mrzero_sq = P.ground_truth(CFG, ph.contrast(1.28e-3), "square")
-        mrzero_dk = P.ground_truth(CFG, ph.contrast(1.28e-3), "disk")
+        # One unencoded sample per voxel: light enough for the CPU, so this tab also works without a GPU.
+        device = "cuda" if torch.cuda.is_available() else "cpu"
+        fine = ph.contrast(1.28e-3, device=device)
+        mrzero_sq = P.ground_truth(CFG, fine, "square")
+        mrzero_dk = P.ground_truth(CFG, fine, "disk")
         b0_200 = b0.on_recon_grid(CFG, b0.true_field_map(CFG, ph.pd, 200.0)) * (pd_128 > 0)
 
-        # Steady-state Mz approach across 150 dummy TRs + 128 imaging TRs
+        # Steady-state Mz approach across the dummy TRs + 128 imaging TRs
         tissues = [
             {"name": "White Matter (T1=0.83s)", "t1": 0.83, "pd": 0.77},
             {"name": "Gray Matter (T1=1.33s)", "t1": 1.33, "pd": 0.86},
@@ -299,7 +300,7 @@ def get_phantom_payload():
         # Sample immediately after RF for each tissue, so T2 has no effect.
         trace = mrzero.voxel_magnitudes(
             CFG, [t["pd"] for t in tissues], [t["t1"] for t in tissues], np.ones(len(tissues)),
-            0.0, trace=True,
+            0.0, trace=True, device=device,
         )
         curves = [{"name": t["name"], "mxy": values.tolist()} for t, values in zip(tissues, trace.T)]
 
@@ -412,8 +413,9 @@ def run_watch_scan(params):
     force_resim = bool(params.get("force_resim", False))
 
     cache_Spec = {
-        "v": 4,
+        "v": 5,
         "engine": "MRzeroCore",
+        "n_dummy": CFG.n_dummy,
         "design": design_name,
         "imp": imperfection,
         "noise": noise_mode,
@@ -846,7 +848,8 @@ class SimulatorHandler(BaseHTTPRequestHandler):
                 return
 
             if path == "/api/status":
-                seqs = list_available_seqs()
+                # The three designs are always offered: /api/seq builds a missing file.
+                seqs = dict.fromkeys([*list_available_seqs(), *(f"{n}.seq" for n in D.NAMES)])
                 step_sources = {m["id"]: resolve_step_folder(m["id"])[0] for m in STEPS_META}
                 self._send_json({
                     "gpu": get_device_Summary(),
@@ -867,6 +870,10 @@ class SimulatorHandler(BaseHTTPRequestHandler):
             if path.startswith("/api/seq/"):
                 seq_name = os.path.basename(path[len("/api/seq/"):])
                 seqs = list_available_seqs()
+                if seq_name not in seqs and seq_name.removesuffix(".seq") in D.NAMES:
+                    with SIM_LOCK:
+                        _ensure_design(seq_name.removesuffix(".seq"))      # PyPulseq only, no GPU needed
+                    seqs = list_available_seqs()
                 if seq_name not in seqs:
                     self._send_json({"error": f"Sequence '{seq_name}' not found"}, 404)
                     return
@@ -944,7 +951,7 @@ def main():
     print(f"=== Non-Cartesian MRI Simulator Studio ===")
     print(f"  URL    : {url}")
     print(f"  Device : {gpu['device_name']} (CUDA={gpu['cuda_available']})")
-    print(f"  Results: preloaded from results/colab_a100/ (+ live outputs/ updates)")
+    print(f"  Results: outputs/, otherwise results/colab_a100/ (unzip results.zip there)")
     if not args.no_browser:
         threading.Timer(0.6, lambda: webbrowser.open(url)).start()
     try:

@@ -10,10 +10,8 @@ PyPulseq sequences, simulated with **MRzero Core** on a GPU, reconstructed, and 
 Then three imperfections are added, **B0 off-resonance**, **gradient delay + eddy currents**, and **head
 motion**, and each is corrected for all three designs using only information a real scanner could measure.
 
-> **Results history**
-> The numbers and figures in sections 1 and 4–8 and the files in `results/colab_a100/` are from the
-> earlier simulator. For MRzero results, [run the notebook](#9-how-to-run) and open
-> `summary/summary.md` in the downloaded `results.zip`. Each step log records the engine version.
+> **Results:** the tables and figures come from the full Colab run and live in `results/colab_a100/`
+> (MRzeroCore 1.6.0, 300 dummy pulses). [How to run it again](#9-how-to-run).
 
 ---
 
@@ -36,34 +34,32 @@ motion**, and each is corrected for all three designs using only information a r
 
 ## 1. Main findings
 
-All numbers are **NRMSE errors in %** against the ground truth (lower is better), clean data (no noise), no
-smoothing, at the strongest level of each imperfection. Full tables are in sections 4-8.
+All numbers are **NRMSE errors in %** against the design's own ground truth (lower is better), clean data (no
+noise), no smoothing, at the strongest level of each imperfection. Full tables are in sections 4-8.
 
 | Imperfection | Design | No correction | Best correction | Ideal (true values) |
 |---|---|---|---|---|
-| none (reconstruction only) | Cartesian / radial / spiral | 0.15 / 0.50 / 1.14 | - | - |
-| B0 off-resonance, 200 Hz | Cartesian | 1.00 | **0.39** (measured field map) | 0.40 |
-| | radial | 1.36 | **0.72** | 0.72 |
-| | spiral | 2.94 | **1.23** | 1.23 |
-| Gradient delay + eddy currents, strong | Cartesian | 1.89 | **0.14** (calibration) | 0.14 |
-| | radial | 31.5 | **0.77** | 0.71 |
-| | spiral | 23.6 | **1.18** | 1.17 |
-| Head motion, 4 mm / 4 deg | Cartesian | 12.1 | **0.87** (navigator) | 0.74 |
-| | radial | 18.3 | **2.11** | 2.06 |
-| | spiral | 16.0 | **1.75** | 1.74 |
+| none (reconstruction only) | Cartesian / radial / spiral | 0.11 / 0.44 / 0.80 | - | - |
+| B0 off-resonance, 200 Hz | Cartesian | 0.99 | **0.38** (measured field map) | 0.39 |
+| | radial | 1.32 | **0.67** | 0.68 |
+| | spiral | 2.79 | **0.91** | 0.91 |
+| Gradient delay + eddy currents, strong | Cartesian | 1.91 | **0.12** (calibration) | 0.11 |
+| | radial | 31.43 | **0.74** | 0.67 |
+| | spiral | 23.76 | **0.86** | 0.86 |
+| Head motion, 4 mm / 4 deg | Cartesian | 12.13 | **0.76** (navigator) | 0.75 |
+| | radial | 18.34 | **2.05** | 2.05 |
+| | spiral | 15.95 | **1.53** | 1.53 |
 
-- **Reconstruction:** all three designs reconstruct accurately. Pipe-Menon is the best density compensation for
-  radial (0.50 % vs 3.3 % for ramp and Voronoi).
+- **Reconstruction:** all three designs are accurate without noise (below 1 %).
 - **Each design has its own weak point:** spiral is hurt most by B0 (longest readout), radial most by gradient
-  delays (opposite spokes shift in opposite directions), and all three by motion (Cartesian shows ghosts,
-  radial streaks, spiral blur). Cartesian is almost immune to gradient delays.
-- **All three imperfections can be fixed for all three designs** to within about 0.1 % of the ideal, **as
-  long as the right extra information is measured**: a field map (B0), a gradient calibration (delay + eddy),
-  a navigator (motion).
-- **Using the image data alone works only partly:** data-only gradient correction works for radial (31.5 % ->
-  2.4 %) but not for spiral (23.6 % -> 18.3 %) or Cartesian, and self-navigation cannot follow a sudden head
-  movement (radial 18.3 % -> 17.3 %).
-- **Smoothing rarely helps:** at SNR 30 a mild smoothing window helps only spiral (noisy 5.04 % -> 4.49 %).
+  errors, with spiral close behind. Motion damages all three. Cartesian is almost immune to gradient errors.
+- **All three imperfections can be fixed for all three designs**, to within 0.1 percentage points of the ideal at
+  the strongest level, **as long as the right extra information is measured**: a field map (B0), a gradient
+  calibration (delay + eddy), a navigator (motion).
+- **Using the image data alone works only partly:** data-only gradient correction works for radial
+  (31.43 % -> 2.47 %) but not for spiral (23.76 % -> 18.47 %) or Cartesian, and self-navigation cannot
+  follow a large sudden head movement (radial 18.34 % -> 17.32 %).
+- **Smoothing rarely helps:** at SNR 30 a mild window clearly helps only spiral (noisy 5.00 % -> 4.42 %).
   Strong (Hamming) smoothing always makes the error worse: it blurs more than it removes noise.
 
 ---
@@ -87,7 +83,7 @@ the "inverse crime", which would make results look too good).
 |---|---|
 | Field of view / matrix | 220 mm / 128 x 128 (1.72 mm pixels) |
 | Gradient hardware | 40 mT/m, 150 T/m/s, 10 us raster |
-| Sequence | spoiled gradient echo, TR 10 ms, flip 15 deg, 150 dummy pulses to reach steady state, RF spoiling 117 deg |
+| Sequence | spoiled gradient echo, TR 10 ms, flip 15 deg, 300 dummy pulses to reach steady state, RF spoiling 117 deg |
 | Readout | 10 us per k-space step, 2x oversampling |
 
 ### The three designs (`mrisim/sequences.py`)
@@ -107,8 +103,7 @@ Spiral interleaves are spaced for a 1.25x larger FOV, which pushes the spiral al
 Every design is written as a **Pulseq `.seq` file**: an open, vendor-independent text file listing every RF
 pulse, gradient and ADC event with exact timing. The same file could run on a real scanner with the Pulseq
 interpreter. The simulator reads the k-space path and timing back from the file, so it only ever sees what a
-scanner would play. They are regenerated on every run (`outputs/seq/`); the ones used for the results are in
-`results/colab_a100/seq/`.
+scanner would play. They are regenerated on every run (`outputs/seq/`) and included in `results.zip`.
 
 ### MRzero Core simulation (`mrisim/mrzero.py`)
 
@@ -119,7 +114,7 @@ zero for each excitation. The same conversion accepts the actual path for gradie
 rotated path for motion. Imaging and navigator samples stay in acquisition order.
 
 `mr0.execute_graph` runs MRzero's `fid_graph` for perfectly spoiled GRE. The simulation starts
-at thermal equilibrium and follows Bloch dynamics pulse by pulse through all 150 dummy excitations
+at thermal equilibrium and follows Bloch dynamics pulse by pulse through all 300 dummy excitations
 and the imaging train. The signal can approach steady state naturally. No Ernst formula or
 steady-state initialization is used. Each RF pulse acts as an instantaneous rotation, and perfect
 spoiling discards residual transverse magnetization before the next excitation.
@@ -167,9 +162,10 @@ and **PSNR** in dB (higher is better). Before comparing, the magnitude image is 
 squares, because the simulator's absolute signal scale is arbitrary.
 
 ### Two ground truths: why tables show "a / b"
-MRzero measures each voxel without spatial encoding at the design's TE after the 150 dummy pulses.
-This fixes the ideal contrast at the first imaging excitation. Any remaining change across later TRs
-contributes to the measured error. We band-limit this image in two ways for the existing metrics.
+MRzero measures each voxel without spatial encoding at the design's TE after the 300 dummy pulses.
+This fixes the ideal contrast at the first imaging excitation. With 300 dummies even CSF is within 0.1 %
+of steady state, so later TRs match it. We band-limit this
+image in two ways for the metrics.
 
 | | own truth (number before "/") | common truth (number after "/") |
 |---|---|---|
@@ -181,8 +177,8 @@ disk misses the corners of the square k-space (a little fine detail).
 
 ### Clean and noisy
 - **clean** = no noise: shows the error of the reconstruction or the imperfection alone.
-- **noisy** = with receiver noise (SNR 30): realistic. Noise alone gives about 3-5 % error, so no corrected
-  value can go below that.
+- **noisy** = with receiver noise (SNR 30): realistic. Noise alone gives an error of a few percent, so no
+  corrected value can go below that.
 
 ### Columns in the imperfection tables
 | Column | Meaning |
@@ -202,33 +198,33 @@ A correction close to **ideal** is as good as possible; close to **uncorrected**
 ### Error of every density compensation (NRMSE own / common, %, no smoothing)
 | Design | DCF | Clean | Noisy | Image SNR |
 |---|---|---|---|---|
-| Cartesian | FFT (none needed) | 0.15 / 0.15 | 4.09 / 4.09 | 29.5 |
-| Radial | ramp | 3.29 / 3.69 | 4.41 / 4.71 | 42.3 |
-| Radial | Voronoi | 3.29 / 3.69 | 4.40 / 4.71 | 42.5 |
-| Radial | **Pipe-Menon** | **0.50 / 1.74** | **2.98 / 3.40** | 40.4 |
-| Spiral | analytic | 0.97 / 1.93 | 5.09 / 5.35 | 24.3 |
-| Spiral | Voronoi | 1.17 / 2.06 | 4.96 / 5.23 | 25.1 |
-| Spiral | Pipe-Menon | 1.14 / 2.05 | 5.04 / 5.30 | 24.7 |
+| Cartesian | FFT (none needed) | 0.11 / 0.11 | 4.09 / 4.09 | 29.5 |
+| Radial | ramp | 3.27 / 3.67 | 4.39 / 4.70 | 42.3 |
+| Radial | Voronoi | 3.27 / 3.67 | 4.39 / 4.70 | 42.4 |
+| Radial | Pipe-Menon | 0.44 / 1.72 | 2.97 / 3.39 | 40.3 |
+| Spiral | analytic | 0.91 / 1.90 | 5.10 / 5.36 | 24.1 |
+| Spiral | Voronoi | 0.68 / 1.83 | 4.89 / 5.17 | 24.9 |
+| Spiral | Pipe-Menon | 0.80 / 1.88 | 5.00 / 5.26 | 24.5 |
 
 *Image SNR* is not an error: signal / noise, higher is better.
 
 ### Effect of smoothing (NRMSE own, %; Cartesian FFT, radial and spiral Pipe-Menon)
 | Design | Clean: none / mild / hamming | Noisy: none / mild / hamming | Image SNR: none / mild / hamming |
 |---|---|---|---|
-| Cartesian | 0.15 / 2.89 / 5.71 | 4.09 / 4.05 / 5.91 | 29.5 / 40.9 / 74.0 |
-| Radial | 0.50 / 2.30 / 5.48 | **2.98** / 3.08 / 5.55 | 40.4 / 55.8 / 121.6 |
-| Spiral | 1.14 / 2.56 / 5.83 | 5.04 / **4.49** / 6.06 | 24.7 / 32.6 / 66.5 |
+| Cartesian | 0.11 / 2.88 / 5.69 | 4.09 / 4.05 / 5.89 | 29.5 / 40.9 / 73.9 |
+| Radial | 0.44 / 2.29 / 5.46 | 2.97 / 3.07 / 5.52 | 40.3 / 55.7 / 121.4 |
+| Spiral | 0.80 / 2.43 / 5.65 | 5.00 / 4.42 / 5.90 | 24.5 / 32.3 / 66.0 |
 
 ![Step 1](results/colab_a100/step1_reconstruction/step1_images.png)
 
 **Findings**
-- Without noise all three are accurate: Cartesian 0.15 %, radial 0.50 %, spiral 1.14 %.
-- For radial, **Pipe-Menon is clearly best** (6x lower error than ramp and Voronoi); for spiral the three DCFs
-  are equivalent.
-- **Radial has the lowest noise** (most samples, 2.98 % noisy); **spiral the highest** (shortest scan, fastest
-  sampling: 5.04 %).
-- **Smoothing trades noise for blur.** It always raises the SNR, but the error drops only for noisy spiral with
-  mild smoothing (5.04 % -> 4.49 %). Hamming is always worse.
+- Without noise all three are accurate: Cartesian 0.11 %, radial 0.44 %, spiral 0.80 %.
+- For radial, **Pipe-Menon is clearly best** (0.44 % against 3.27 % for ramp and Voronoi). For spiral the three are
+  close; Voronoi is slightly the lowest (0.68 %).
+- **Radial has the lowest error with noise** (2.97 %; it has the most samples); **spiral the highest** (5.00 %; shortest
+  scan, fastest sampling).
+- **Smoothing trades noise for blur.** It always raises the SNR, but with noise the mild window clearly lowers the
+  error only for spiral (5.00 % -> 4.42 %). Hamming is always worse.
 
 ---
 
@@ -267,8 +263,7 @@ spots the 4 spins of one image pixel dephase (signal loss that no correction can
 
 **Measurement of the field map (what the correction uses).** A separate Cartesian scan, run twice with echo
 times 2 ms apart, simulated with the same field and its **own noise**. The field is the phase difference
-divided by the echo spacing; it is masked, smoothed inside the head and extended outside. Measurement error:
-0.3-1.4 Hz rms.
+divided by the echo spacing; it is masked, smoothed inside the head and extended outside.
 
 **Correction.** Frequency-segmented reconstruction (multi-frequency interpolation): the data are demodulated
 at frequencies every 10 Hz across the map, reconstructed each time, and every pixel takes the image made at its
@@ -277,30 +272,28 @@ own frequency. The same method for all three designs, only the reconstruction in
 ### Results (NRMSE own, %, no smoothing)
 | Design | Peak | Clean: uncorrected | corrected | ideal | Noisy: uncorrected | corrected | ideal |
 |---|---|---|---|---|---|---|---|
-| Cartesian | 0 Hz | 0.15 | 0.15 | 0.15 | 4.05 | 4.05 | 4.05 |
-| | 50 Hz | 0.29 | 0.17 | 0.17 | 4.08 | 4.07 | 4.07 |
-| | 100 Hz | 0.52 | 0.23 | 0.24 | 4.05 | 4.03 | 4.03 |
-| | 200 Hz | 1.00 | 0.39 | 0.40 | 4.20 | 4.10 | 4.10 |
-| Radial | 0 Hz | 0.50 | 0.50 | 0.50 | 3.01 | 3.01 | 3.01 |
-| | 50 Hz | 0.59 | 0.52 | 0.52 | 3.00 | 2.99 | 2.99 |
-| | 100 Hz | 0.81 | 0.57 | 0.57 | 3.04 | 2.98 | 2.98 |
-| | 200 Hz | 1.36 | 0.72 | 0.72 | 3.27 | 3.05 | 3.05 |
-| Spiral | 0 Hz | 1.14 | 1.14 | 1.14 | 5.09 | 5.08 | 5.09 |
-| | 50 Hz | 1.20 | 1.14 | 1.14 | 5.10 | 5.07 | 5.07 |
-| | 100 Hz | 1.58 | 1.16 | 1.16 | 5.16 | 5.02 | 5.02 |
-| | 200 Hz | **2.94** | **1.23** | 1.23 | 5.75 | 5.05 | 5.06 |
-
-At 200 Hz against the common truth (clean): Cartesian 1.00 -> 0.39, radial 2.14 -> 1.80, spiral 3.40 -> 2.06.
+| Cartesian | 0 Hz | 0.11 | 0.11 | 0.11 | 4.05 | 4.05 | 4.05 |
+|  | 50 Hz | 0.27 | 0.14 | 0.15 | 4.08 | 4.07 | 4.07 |
+|  | 100 Hz | 0.51 | 0.22 | 0.22 | 4.05 | 4.03 | 4.03 |
+|  | 200 Hz | 0.99 | 0.38 | 0.39 | 4.20 | 4.10 | 4.10 |
+| Radial | 0 Hz | 0.44 | 0.44 | 0.44 | 3.00 | 3.00 | 3.00 |
+|  | 50 Hz | 0.54 | 0.46 | 0.46 | 2.99 | 2.98 | 2.98 |
+|  | 100 Hz | 0.76 | 0.51 | 0.51 | 3.03 | 2.97 | 2.97 |
+|  | 200 Hz | 1.32 | 0.67 | 0.68 | 3.26 | 3.05 | 3.05 |
+| Spiral | 0 Hz | 0.80 | 0.80 | 0.80 | 5.04 | 5.03 | 5.04 |
+|  | 50 Hz | 0.87 | 0.80 | 0.80 | 5.05 | 5.03 | 5.03 |
+|  | 100 Hz | 1.32 | 0.82 | 0.82 | 5.12 | 4.98 | 4.98 |
+|  | 200 Hz | 2.79 | 0.91 | 0.91 | 5.69 | 5.01 | 5.01 |
 
 ![Field maps](results/colab_a100/step2_b0/step2_field_maps.png)
 ![Step 2](results/colab_a100/step2_b0/step2_images.png)
 
 **Findings**
-- **Spiral is the most sensitive** (3x longer readout, so the wrong frequency acts 3x longer), then radial,
-  then Cartesian.
-- **Fully solvable:** with the measured map, corrected = ideal for all three. The measured map is accurate
-  enough.
-- With noise the effect is partly hidden by the noise floor; spiral still gains 5.75 % -> 5.05 %.
+- **Spiral is the most sensitive** (0.80 % -> 2.79 % at 200 Hz): its readout is 3x longer, so the wrong frequency
+  acts 3x longer. Radial and Cartesian lose less.
+- **Correctable:** with the measured map, corrected = ideal for all three, so the map is accurate enough
+  (rms error 1.2 Hz clean, 1.4 Hz noisy at 200 Hz). The result stays 0.1-0.3 points above the error without B0.
+- With noise the effect is partly hidden by the noise; spiral still gains 5.69 % -> 5.01 %.
 
 ---
 
@@ -336,28 +329,28 @@ Cartesian with the planned path uses the FFT; every corrected path is off the gr
 ### Results (NRMSE own, %, no smoothing)
 | Design | Level | Clean: uncorrected | calibrated (A) | data-only (B) | ideal | Noisy: uncorrected | calibrated (A) | data-only (B) | ideal |
 |---|---|---|---|---|---|---|---|---|---|
-| Cartesian | none | 0.15 | 0.15 | 0.18 | 0.18 | 4.09 | 4.09 | 4.08 | 4.09 |
-| | mild | 0.39 | 0.14 | 0.41 | 0.14 | 4.07 | 4.06 | 4.06 | 4.06 |
-| | moderate | 0.95 | 0.14 | 0.96 | 0.13 | 4.13 | 4.04 | 4.13 | 4.04 |
-| | strong | 1.89 | 0.14 | 1.90 | 0.14 | 4.44 | 4.09 | 4.43 | 4.09 |
-| Radial | none | 0.50 | 0.50 | 0.50 | 0.50 | 2.98 | 2.99 | 2.98 | 2.98 |
-| | mild | 5.06 | 0.74 | 0.75 | 0.61 | 5.93 | 3.10 | 3.08 | 3.05 |
-| | moderate | 14.08 | 0.66 | 1.33 | 0.65 | 14.40 | 2.99 | 3.21 | 2.99 |
-| | strong | **31.48** | **0.77** | 2.43 | 0.71 | 31.58 | 3.06 | 3.83 | 3.04 |
-| Spiral | none | 1.14 | 1.14 | 1.17 | 1.14 | 5.04 | 5.04 | 5.08 | 5.04 |
-| | mild | 5.36 | 1.14 | 4.17 | 1.14 | 7.17 | 5.04 | 6.35 | 5.04 |
-| | moderate | 12.67 | 1.14 | 9.55 | 1.14 | 13.46 | 5.03 | 10.63 | 5.03 |
-| | strong | **23.59** | **1.18** | 18.31 | 1.17 | 23.90 | 5.01 | 18.77 | 5.01 |
+| Cartesian | none | 0.11 | 0.12 | 0.14 | 0.14 | 4.09 | 4.09 | 4.08 | 4.09 |
+|  | mild | 0.40 | 0.11 | 0.42 | 0.11 | 4.08 | 4.06 | 4.07 | 4.06 |
+|  | moderate | 0.97 | 0.10 | 0.98 | 0.09 | 4.14 | 4.05 | 4.13 | 4.04 |
+|  | strong | 1.91 | 0.12 | 1.92 | 0.11 | 4.45 | 4.09 | 4.45 | 4.09 |
+| Radial | none | 0.44 | 0.44 | 0.44 | 0.44 | 2.97 | 2.98 | 2.97 | 2.97 |
+|  | mild | 5.04 | 0.71 | 0.74 | 0.57 | 5.92 | 3.10 | 3.09 | 3.05 |
+|  | moderate | 14.05 | 0.61 | 1.35 | 0.61 | 14.36 | 2.98 | 3.22 | 2.98 |
+|  | strong | 31.43 | 0.74 | 2.47 | 0.67 | 31.53 | 3.06 | 3.85 | 3.04 |
+| Spiral | none | 0.80 | 0.81 | 0.82 | 0.80 | 5.00 | 5.00 | 5.05 | 5.00 |
+|  | mild | 5.44 | 0.80 | 4.24 | 0.80 | 7.24 | 5.00 | 6.41 | 5.00 |
+|  | moderate | 12.81 | 0.81 | 9.69 | 0.81 | 13.60 | 4.99 | 10.76 | 4.99 |
+|  | strong | 23.76 | 0.86 | 18.47 | 0.86 | 24.07 | 4.97 | 18.93 | 4.97 |
 
 ![Step 3](results/colab_a100/step3_gradients/step3_images.png)
 
 **Findings**
-- **Radial and spiral are badly damaged** (31.5 % and 23.6 % at the strong level); **Cartesian barely**
-  (1.9 %), because a delay shifts every Cartesian line the same way, which does not blur the image.
-- **Calibration (A) fixes everything**, equal to ideal for all designs and levels.
+- **Radial and spiral are badly damaged** (31.43 % and 23.76 % at the strong level); **Cartesian barely**
+  (1.91 %), because a delay shifts every Cartesian line the same way, which does not blur the image.
+- **Calibration (A) fixes it** for all designs and levels, at or close to ideal.
 - **Data-only (B) works for radial** (thanks to the phase-slope delay estimate) but **not for spiral or
-  Cartesian**: autofocus never found the eddy currents. Without a calibration, the image alone cannot reveal
-  these errors, which is why real scanners are calibrated.
+  Cartesian**: autofocus did not find the eddy currents (it estimated 0 % at every level). Here the image alone
+  was not enough, which is why a calibration is useful.
 
 ---
 
@@ -382,32 +375,32 @@ k-space centre and is compared with a reference image at trial rotations and shi
 ### Results (NRMSE own, %, no smoothing)
 | Design | Motion | Clean: uncorrected | navigator | self-nav | ideal | Noisy: uncorrected | navigator | self-nav | ideal |
 |---|---|---|---|---|---|---|---|---|---|
-| Cartesian | 0 | 0.15 | 0.40 | - | 0.18 | 4.12 | 4.16 | - | 4.11 |
-| | 1 mm/deg | 5.16 | 0.55 | - | 0.30 | 6.53 | 4.14 | - | 4.08 |
-| | 2 mm/deg | 8.29 | 0.60 | - | 0.44 | 9.21 | 4.20 | - | 4.16 |
-| | 4 mm/deg | **12.14** | **0.87** | - | 0.74 | 12.84 | 4.19 | - | 4.17 |
-| Radial | 0 | 0.50 | 0.65 | 0.83 | 0.50 | 2.97 | 3.04 | 3.06 | 2.97 |
-| | 1 mm/deg | 7.14 | 0.80 | 6.04 | 0.65 | 7.74 | 3.06 | 6.38 | 3.02 |
-| | 2 mm/deg | 12.03 | 1.13 | 10.84 | 1.03 | 12.39 | 3.18 | 11.20 | 3.09 |
-| | 4 mm/deg | **18.34** | **2.11** | 17.30 | 2.06 | 18.57 | 3.65 | 17.60 | 3.57 |
-| Spiral | 0 | 1.14 | 1.15 | 1.77 | 1.14 | 5.00 | 5.27 | 5.28 | 5.00 |
-| | 1 mm/deg | 6.28 | 1.19 | 3.75 | 1.18 | 8.02 | 5.27 | 6.50 | 5.07 |
-| | 2 mm/deg | 10.48 | 1.31 | 7.58 | 1.30 | 11.62 | 5.25 | 9.07 | 5.15 |
-| | 4 mm/deg | **15.99** | **1.75** | 13.94 | 1.74 | 16.74 | 5.26 | 14.83 | 5.22 |
+| Cartesian | 0 | 0.11 | 0.12 | - | 0.14 | 4.12 | 4.18 | - | 4.11 |
+|  | 1 mm/deg | 5.15 | 0.32 | - | 0.31 | 6.52 | 4.12 | - | 4.08 |
+|  | 2 mm/deg | 8.28 | 0.46 | - | 0.45 | 9.21 | 4.21 | - | 4.16 |
+|  | 4 mm/deg | 12.13 | 0.76 | - | 0.75 | 12.83 | 4.19 | - | 4.17 |
+| Radial | 0 | 0.44 | 0.44 | 0.81 | 0.44 | 2.96 | 3.01 | 3.07 | 2.96 |
+|  | 1 mm/deg | 7.13 | 0.60 | 6.20 | 0.60 | 7.74 | 3.06 | 6.51 | 3.02 |
+|  | 2 mm/deg | 12.03 | 1.00 | 10.89 | 1.00 | 12.39 | 3.13 | 11.25 | 3.08 |
+|  | 4 mm/deg | 18.34 | 2.05 | 17.32 | 2.05 | 18.57 | 3.63 | 17.63 | 3.56 |
+| Spiral | 0 | 0.80 | 0.80 | 1.59 | 0.80 | 4.97 | 5.24 | 5.25 | 4.97 |
+|  | 1 mm/deg | 6.22 | 0.86 | 3.63 | 0.85 | 7.99 | 5.20 | 6.45 | 5.02 |
+|  | 2 mm/deg | 10.44 | 1.01 | 7.52 | 1.01 | 11.59 | 5.20 | 9.03 | 5.11 |
+|  | 4 mm/deg | 15.95 | 1.53 | 13.92 | 1.53 | 16.70 | 5.23 | 14.82 | 5.18 |
 
-"-" = self-navigation is not possible for Cartesian (its lines do not pass the k-space centre).
+"-" = self-navigation is not possible for Cartesian (its lines do not all pass the k-space centre).
 
 ![Step 4](results/colab_a100/step4_motion/step4_images.png)
 ![Motion estimates](results/colab_a100/step4_motion/step4_motion.png)
 
 **Findings**
 - **Motion damages all three designs** (12-18 % at 4 mm / 4 deg).
-- **The navigator fixes all three** almost to ideal; the motion plot shows it tracking the true motion closely.
-- **Self-navigation fails** for a sudden movement with these orderings: the reference image mixes the head
-  positions before and after the movement. In practice this is why navigators, or motion-robust orderings
-  (golden-angle radial, PROPELLER/BLADE), are used.
-- A correction has a small cost when nothing moved: the navigator adds 0.15 % -> 0.40 % for clean Cartesian
-  (small false motion estimates); negligible with noise.
+- **The navigator fixes all three**, equal to ideal within 0.01 percentage points without noise.
+- **Self-navigation fails** for a large sudden movement with these orderings (radial 18.34 % -> 17.32 %, spiral
+  15.95 % -> 13.92 %): the reference image mixes the head positions before and after the movement. It helps
+  spiral partly when the motion is small (6.22 % -> 3.63 % at 1 mm / 1 deg).
+- The navigator costs almost nothing when the head does not move. With noise it costs most for spiral
+  (4.97 % -> 5.24 %), because small false motion estimates are corrected too.
 
 ---
 
@@ -430,7 +423,7 @@ The viewer opens at [localhost](http://127.0.0.1:8765/). Use `--port 8766` for a
   The two image menus let you compare the reference, reconstruction, corrections and available maps.
   Click an image to enlarge it. Cycle through 1×, 2× and 4× zoom and move across either image to inspect
   the same location on both. The displayed phantom is BrainWeb subject 05, axial slice 64.
-- **Playback** shows selected imaging shots after 150 dummy excitations. For reconstruction and B₀, the
+- **Playback** shows selected imaging shots after 300 dummy excitations. For reconstruction and B₀, the
   reconstruction or uncorrected image builds up. For gradients and motion, the corrected image builds up.
   The other image stays fixed. The metric strip always describes the final reconstruction or primary
   correction against the design's own reference. Scan time excludes setup and calibration.
@@ -445,8 +438,9 @@ The viewer opens at [localhost](http://127.0.0.1:8765/). Use `--port 8766` for a
   with the standard pair for the case. Keep the tab visible while recording. Video export requires
   a browser with WebM MediaRecorder and canvas capture.
 
-The four clean, unsmoothed MRzero presets are compressed simulator responses under `viewer/demos/`.
-They replay locally without GPU computation. The viewer checks `outputs/viewer_cache/` first.
+The first run of each case needs CUDA and is saved in `outputs/viewer_cache/`, so it replays at once later.
+To replay a case on a computer without a GPU, gzip its cache file into `viewer/demos/<key>.json.gz`, where
+`<key>` is the code at the end of the cache file's name. The viewer checks `outputs/viewer_cache/` first.
 New configurations require CUDA unless you explicitly enable the slow CPU path described below.
 To refresh a cached case, use **Recompute** in Live scan and reload the viewer.
 
@@ -460,6 +454,10 @@ To refresh a cached case, use **Recompute** in Live scan and reload the viewer.
    L4), then **Runtime > Run all**.
 3. Upload `colab_bundle.zip` when cell 2 asks. Nothing else needs uploading.
 4. The last cell downloads `results.zip`. Leave `QUICK = False` for the full experiment.
+5. Unzip `results.zip` into `results/colab_a100/`, so that `results/colab_a100/summary/summary.md` exists.
+   The figures in this README and the viewer's **Compare results** read that folder.
+
+   If a step fails, whatever finished is still downloaded and the last cell then reports the failure.
    The notebook installs dependencies from `requirements.txt` and uses a fresh folder for each upload.
 
 ### Locally (needs a CUDA GPU)
@@ -484,7 +482,7 @@ results**. Run scripts from the repository root.
 | `steps/` | the four steps + summary: the scripts you run |
 | `data/` | the BrainWeb phantom |
 | `notebooks/` | `run_on_colab.ipynb`: runs everything on a Colab GPU |
-| `results/colab_a100/` | Archived A100 run from the previous simulator |
+| `results/colab_a100/` | the results of the full Colab run: unzip `results.zip` here (see section 9) |
 | `outputs/` | *not in the repository; appears when you run the code*: where the scripts write. Copy a finished run to `results/<name>/` to keep it. `--quick` test runs also write here. |
 
 Never kept in the repository (regenerated): `outputs/`, `results.zip`, `colab_bundle.zip`, `*.seq` in the root.
@@ -517,7 +515,7 @@ Never kept in the repository (regenerated): `outputs/`, `results.zip`, `colab_bu
 
 ## 11. Output files and their columns
 
-The output layout is the same for the MRzero runs and the earlier archive.
+`outputs/` and `results.zip` have the same layout.
 
 | Folder | Files |
 |---|---|
