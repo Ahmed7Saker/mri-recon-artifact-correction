@@ -11,9 +11,11 @@ Then three imperfections are added, **B0 off-resonance**, **gradient delay + edd
 motion**, and each is corrected for all three designs using only information a real scanner could measure.
 
 > **Results history**
-> The numbers and figures in sections 1 and 4–8 and the files in `results/colab_a100/` are from the
-> earlier simulator. For MRzero results, [run the notebook](#9-how-to-run) and open
-> `summary/summary.md` in the downloaded `results.zip`. Each step log records the engine version.
+> The numbers and figures in sections 1 and 4–8 and the files in `results/previous_engine_a100/` are from the
+> earlier simulator (150 dummy pulses, original step 3 autofocus). They are kept for comparison only.
+> The project's results will be the MRzero A100 run in `results/mrzero_a100/` (350 dummy pulses, fixed
+> autofocus). Until that folder is filled, [run the notebook](#9-how-to-run) and open `summary/summary.md`
+> in the downloaded `results.zip`. Each step log records the engine version.
 
 ---
 
@@ -87,7 +89,7 @@ the "inverse crime", which would make results look too good).
 |---|---|
 | Field of view / matrix | 220 mm / 128 x 128 (1.72 mm pixels) |
 | Gradient hardware | 40 mT/m, 150 T/m/s, 10 us raster |
-| Sequence | spoiled gradient echo, TR 10 ms, flip 15 deg, 150 dummy pulses to reach steady state, RF spoiling 117 deg |
+| Sequence | spoiled gradient echo, TR 10 ms, flip 15 deg, 350 dummy pulses to reach steady state, RF spoiling 117 deg |
 | Readout | 10 us per k-space step, 2x oversampling |
 
 ### The three designs (`mrisim/sequences.py`)
@@ -108,7 +110,7 @@ Every design is written as a **Pulseq `.seq` file**: an open, vendor-independent
 pulse, gradient and ADC event with exact timing. The same file could run on a real scanner with the Pulseq
 interpreter. The simulator reads the k-space path and timing back from the file, so it only ever sees what a
 scanner would play. They are regenerated on every run (`outputs/seq/`); the ones used for the results are in
-`results/colab_a100/seq/`.
+`results/previous_engine_a100/seq/`.
 
 ### MRzero Core simulation (`mrisim/mrzero.py`)
 
@@ -119,7 +121,7 @@ zero for each excitation. The same conversion accepts the actual path for gradie
 rotated path for motion. Imaging and navigator samples stay in acquisition order.
 
 `mr0.execute_graph` runs MRzero's `fid_graph` for perfectly spoiled GRE. The simulation starts
-at thermal equilibrium and follows Bloch dynamics pulse by pulse through all 150 dummy excitations
+at thermal equilibrium and follows Bloch dynamics pulse by pulse through all 350 dummy excitations
 and the imaging train. The signal can approach steady state naturally. No Ernst formula or
 steady-state initialization is used. Each RF pulse acts as an instantaneous rotation, and perfect
 spoiling discards residual transverse magnetization before the next excitation.
@@ -167,9 +169,11 @@ and **PSNR** in dB (higher is better). Before comparing, the magnitude image is 
 squares, because the simulator's absolute signal scale is arbitrary.
 
 ### Two ground truths: why tables show "a / b"
-MRzero measures each voxel without spatial encoding at the design's TE after the 150 dummy pulses.
-This fixes the ideal contrast at the first imaging excitation. Any remaining change across later TRs
-contributes to the measured error. We band-limit this image in two ways for the existing metrics.
+MRzero measures each voxel without spatial encoding at the design's TE after the 350 dummy pulses.
+This fixes the ideal contrast at the first imaging excitation. With 350 dummies even the slowest tissue
+(CSF, T1 4.16 s) is within 0.003 % of steady state, so the contrast no longer changes during the imaging
+train and the truth is the same for every design. (With 150 dummies CSF was still 5.4 % above steady state at
+the first imaging pulse and settled during the scan, which favoured the shortest scan.) We band-limit this image in two ways for the existing metrics.
 
 | | own truth (number before "/") | common truth (number after "/") |
 |---|---|---|
@@ -219,7 +223,7 @@ A correction close to **ideal** is as good as possible; close to **uncorrected**
 | Radial | 0.50 / 2.30 / 5.48 | **2.98** / 3.08 / 5.55 | 40.4 / 55.8 / 121.6 |
 | Spiral | 1.14 / 2.56 / 5.83 | 5.04 / **4.49** / 6.06 | 24.7 / 32.6 / 66.5 |
 
-![Step 1](results/colab_a100/step1_reconstruction/step1_images.png)
+![Step 1](results/previous_engine_a100/step1_reconstruction/step1_images.png)
 
 **Findings**
 - Without noise all three are accurate: Cartesian 0.15 %, radial 0.50 %, spiral 1.14 %.
@@ -292,8 +296,8 @@ own frequency. The same method for all three designs, only the reconstruction in
 
 At 200 Hz against the common truth (clean): Cartesian 1.00 -> 0.39, radial 2.14 -> 1.80, spiral 3.40 -> 2.06.
 
-![Field maps](results/colab_a100/step2_b0/step2_field_maps.png)
-![Step 2](results/colab_a100/step2_b0/step2_images.png)
+![Field maps](results/previous_engine_a100/step2_b0/step2_field_maps.png)
+![Step 2](results/previous_engine_a100/step2_b0/step2_images.png)
 
 **Findings**
 - **Spiral is the most sensitive** (3x longer readout, so the wrong frequency acts 3x longer), then radial,
@@ -328,8 +332,12 @@ sequence. Example (strong): fitted delay x 5.02 us (true 5), eddy 0.773 % @ 0.10
 delays + one eddy term with an assumed 1 ms time constant):
 - radial: the delay of every spoke from the phase slope of its projection, fitted per axis; then autofocus
   for the eddy strength;
-- Cartesian and spiral: autofocus over (delay, eddy strength): trial reconstructions, keep the sharpest
-  (lowest entropy).
+- Cartesian and spiral: autofocus over (delay, eddy strength), then over the x and y delays separately:
+  trial reconstructions, keep the sharpest (lowest entropy). Every trial is reconstructed with its own
+  Pipe-Menon weights. The archived run reused the planned path's weights for every trial, which steered the
+  spiral search to 1.15 us on both axes (true 5 / 3 us) and gave its 18.31 % data-only error.
+- Cartesian: a delay shared by every readout line only adds a phase ramp, so a magnitude-sharpness search
+  cannot see it; Cartesian data-only therefore stays close to uncorrected.
 
 Cartesian with the planned path uses the FFT; every corrected path is off the grid and uses gridding.
 
@@ -349,7 +357,7 @@ Cartesian with the planned path uses the FFT; every corrected path is off the gr
 | | moderate | 12.67 | 1.14 | 9.55 | 1.14 | 13.46 | 5.03 | 10.63 | 5.03 |
 | | strong | **23.59** | **1.18** | 18.31 | 1.17 | 23.90 | 5.01 | 18.77 | 5.01 |
 
-![Step 3](results/colab_a100/step3_gradients/step3_images.png)
+![Step 3](results/previous_engine_a100/step3_gradients/step3_images.png)
 
 **Findings**
 - **Radial and spiral are badly damaged** (31.5 % and 23.6 % at the strong level); **Cartesian barely**
@@ -397,8 +405,8 @@ k-space centre and is compared with a reference image at trial rotations and shi
 
 "-" = self-navigation is not possible for Cartesian (its lines do not pass the k-space centre).
 
-![Step 4](results/colab_a100/step4_motion/step4_images.png)
-![Motion estimates](results/colab_a100/step4_motion/step4_motion.png)
+![Step 4](results/previous_engine_a100/step4_motion/step4_images.png)
+![Motion estimates](results/previous_engine_a100/step4_motion/step4_motion.png)
 
 **Findings**
 - **Motion damages all three designs** (12-18 % at 4 mm / 4 deg).
@@ -430,7 +438,7 @@ The viewer opens at [localhost](http://127.0.0.1:8765/). Use `--port 8766` for a
   The two image menus let you compare the reference, reconstruction, corrections and available maps.
   Click an image to enlarge it. Cycle through 1×, 2× and 4× zoom and move across either image to inspect
   the same location on both. The displayed phantom is BrainWeb subject 05, axial slice 64.
-- **Playback** shows selected imaging shots after 150 dummy excitations. For reconstruction and B₀, the
+- **Playback** shows selected imaging shots after 350 dummy excitations. For reconstruction and B₀, the
   reconstruction or uncorrected image builds up. For gradients and motion, the corrected image builds up.
   The other image stays fixed. The metric strip always describes the final reconstruction or primary
   correction against the design's own reference. Scan time excludes setup and calibration.
@@ -484,7 +492,8 @@ results**. Run scripts from the repository root.
 | `steps/` | the four steps + summary: the scripts you run |
 | `data/` | the BrainWeb phantom |
 | `notebooks/` | `run_on_colab.ipynb`: runs everything on a Colab GPU |
-| `results/colab_a100/` | Archived A100 run from the previous simulator |
+| `results/previous_engine_a100/` | Archived A100 run from the previous simulator (comparison only) |
+| `results/mrzero_a100/` | The MRzero A100 run the project's results come from (unzip `results.zip` here) |
 | `outputs/` | *not in the repository; appears when you run the code*: where the scripts write. Copy a finished run to `results/<name>/` to keep it. `--quick` test runs also write here. |
 
 Never kept in the repository (regenerated): `outputs/`, `results.zip`, `colab_bundle.zip`, `*.seq` in the root.
