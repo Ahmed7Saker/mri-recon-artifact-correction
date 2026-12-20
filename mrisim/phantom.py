@@ -37,24 +37,14 @@ def spin_arrays(cfg, pd, t1, t2):
     return pos, pd[keep], t1[keep], t2[keep]
 
 
-def ernst(pd, t1, t2, TR, TE, flip_rad):
-    """Steady-state spoiled-GRE signal per voxel (the Ernst formula). 0 where there is no tissue."""
-    out = np.zeros_like(pd)
-    m = pd > 0
-    E1 = np.exp(-TR / t1[m])
-    out[m] = pd[m] * np.sin(flip_rad) * (1 - E1) / (1 - np.cos(flip_rad) * E1) * np.exp(-TE / t2[m])
-    return out
-
-
-def ground_truth(cfg, pd, t1, t2, TE, kspace_shape="square"):
-    """Ideal image: Ernst contrast on the fine grid, band-limited to the sampled k-space (|k| <= kmax).
+def ground_truth(cfg, fine, kspace_shape="square"):
+    """Band-limit the MRzero voxel magnitudes to the sampled k-space (|k| <= kmax).
 
     Cropping the central N x N of the fine image's spectrum gives exactly the image a perfect
     N x N Cartesian acquisition would produce, so any remaining difference comes from the physics
     (T2 decay during readout, steady state) or from errors, not from the grid size.
     kspace_shape="disk" keeps only |k| <= kmax: the ideal image for trajectories that cover a disk.
     """
-    fine = ernst(pd, t1, t2, cfg.TR, TE, np.deg2rad(cfg.flip_deg))
     F = np.fft.fftshift(np.fft.fft2(np.fft.ifftshift(fine)))
     c, h = cfg.sim_N // 2, cfg.N // 2
     F = F[c - h:c + h, c - h:c + h]

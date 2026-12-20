@@ -1,7 +1,7 @@
 """STEP 1: the three reconstructions, no imperfections.
 
 For each design (Cartesian 128 lines, radial 201 spokes, spiral 20 interleaves):
-    PyPulseq sequence -> Bloch simulation of the BrainWeb slice -> (+ receiver noise) -> reconstruction
+    PyPulseq sequence -> MRzero simulation of the BrainWeb slice -> (+ receiver noise) -> reconstruction
 and every image is compared with the design's own ground truth AND the common (square) ground truth.
 
 Reconstructions

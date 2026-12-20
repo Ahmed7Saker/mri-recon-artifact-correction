@@ -4,7 +4,7 @@ Levels of the imperfect gradient system (mrisim.gradient_system.LEVELS; x and y 
 hardware; each level has a delay and a short (0.1 ms) and a long (1 ms) eddy-current term):
     none, mild, moderate, strong
 For every design x level:
-    1) the played gradients -> ACTUAL k-space path; Bloch simulation along it (+ noise)
+    1) the played gradients -> ACTUAL k-space path; MRzero simulation along it (+ noise)
     2) reconstruct four ways
          uncorrected      planned trajectory (what the scanner assumes)
          calibrated (A)   trajectory predicted by the model fitted to a noisy calibration measurement

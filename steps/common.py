@@ -5,6 +5,7 @@ import dataclasses
 import os
 import time
 
+import MRzeroCore as mr0
 import numpy as np
 import matplotlib
 matplotlib.use("Agg")
@@ -27,6 +28,7 @@ def setup(step_name, description):
     out = os.path.join(OUT, step_name)
     os.makedirs(out, exist_ok=True)
     print(f"=== {step_name}{' (QUICK TEST)' if args.quick else ''} ===")
+    print(f"Simulator: MRzeroCore {mr0.__version__} (spoiled GRE, FID graph)")
     return cfg, out, args.quick
 
 

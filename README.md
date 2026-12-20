@@ -6,9 +6,14 @@ damage it, and whether those imperfections can be corrected.**
 Team 3 (SBME 28): Medical Imaging I (SBE 4120) / Medical Imaging MRI (SBEG 473), Cairo University, Fall 2026.
 
 A BrainWeb brain slice is scanned (in simulation) with three spoiled-gradient-echo designs written as real
-PyPulseq sequences, simulated with the Bloch equations on a GPU, reconstructed, and compared with a ground truth.
+PyPulseq sequences, simulated with **MRzero Core** on a GPU, reconstructed, and compared with a ground truth.
 Then three imperfections are added, **B0 off-resonance**, **gradient delay + eddy currents**, and **head
 motion**, and each is corrected for all three designs using only information a real scanner could measure.
+
+> **Results history**
+> The numbers and figures in sections 1 and 4–8 and the files in `results/colab_a100/` are from the
+> earlier simulator. For MRzero results, [run the notebook](#9-how-to-run) and open
+> `summary/summary.md` in the downloaded `results.zip`. Each step log records the engine version.
 
 ---
 
@@ -66,7 +71,7 @@ smoothing, at the strongest level of each imperfection. Full tables are in secti
 ## 2. How the simulation works
 
 ```
-PyPulseq sequence (.seq file) -> read k(t), timing -> Bloch simulation of the brain slice (GPU)
+PyPulseq sequence (.seq file) -> read k(t), timing -> MRzero simulation of the brain slice (GPU)
    -> (+ imperfection) (+ receiver noise) -> reconstruction (+ correction) (+ smoothing)
    -> compare with the ground truth: NRMSE, SSIM, PSNR
 ```
@@ -105,10 +110,24 @@ interpreter. The simulator reads the k-space path and timing back from the file,
 scanner would play. They are regenerated on every run (`outputs/seq/`); the ones used for the results are in
 `results/colab_a100/seq/`.
 
-### Bloch simulation (`mrisim/bloch.py`)
-An exact solution per TR on the GPU (PyTorch): RF pulse -> readout with T2 decay and the phase
-exp(-i 2 pi k(t) . r) of every spin -> ideal spoiling -> T1 recovery. Optional per-spin off-resonance (B0).
-All samples of all TRs are computed in large GPU batches: a full scan takes under 1 s on an A100.
+### MRzero Core simulation (`mrisim/mrzero.py`)
+
+[MRzero Core 1.6.0](https://pypi.org/project/mrzerocore/1.6.0/) generates every scan. The adapter
+converts the RF centres, flip angles, ADC times and k-space positions from PyPulseq into an
+`mr0.Sequence`. Gradient moments are differences of successive positions in cycles/m, starting at
+zero for each excitation. The same conversion accepts the actual path for gradient errors and the
+rotated path for motion. Imaging and navigator samples stay in acquisition order.
+
+`mr0.execute_graph` runs MRzero's `fid_graph` for perfectly spoiled GRE. The simulation starts
+at thermal equilibrium and follows Bloch dynamics pulse by pulse through all 150 dummy excitations
+and the imaging train. The signal can approach steady state naturally. No Ernst formula or
+steady-state initialization is used. Each RF pulse acts as an instantaneous rotation, and perfect
+spoiling discards residual transverse magnetization before the next excitation.
+
+Each occupied BrainWeb voxel contributes one point spin with its PD, T1, T2 and optional
+B0 in Hz. The model uses a uniform coil and omits diffusion and extra T2-prime decay.
+The RF and receiver phases track each other. The adapter
+removes MRzero's constant excitation phase so the existing inverse FFT and field-map sign still apply.
 
 ### Reconstruction (`mrisim/designs.py`, `gridding.py`, `dcf.py`)
 - **Cartesian:** reshape the samples into a grid, inverse FFT.
@@ -121,7 +140,8 @@ All samples of all TRs are computed in large GPU batches: a full scan takes unde
 
 ### Noise
 Complex Gaussian receiver noise is added to every sample, sized so the Cartesian image has **SNR 30** (mean
-brain signal / noise standard deviation; measured 29.5). All designs use the same receiver: noise per sample
+brain signal / noise standard deviation). The calibration uses the mean MRzero voxel magnitude immediately
+after the first imaging excitation. All designs use the same receiver: noise per sample
 grows with 1/sqrt(dwell time), so spiral (1.7 us dwell) gets more noise per sample than Cartesian and radial
 (5 us). The noise uses fixed seeds, so every run gives the same numbers.
 
@@ -147,12 +167,13 @@ and **PSNR** in dB (higher is better). Before comparing, the magnitude image is 
 squares, because the simulator's absolute signal scale is arbitrary.
 
 ### Two ground truths: why tables show "a / b"
-The ground truth is the ideal steady-state image (Ernst formula with the design's own TE) band-limited to the
-sampled k-space. Every image is compared with **two** truths:
+MRzero measures each voxel without spatial encoding at the design's TE after the 150 dummy pulses.
+This fixes the ideal contrast at the first imaging excitation. Any remaining change across later TRs
+contributes to the measured error. We band-limit this image in two ways for the existing metrics.
 
 | | own truth (number before "/") | common truth (number after "/") |
 |---|---|---|
-| What | the best image **this design** can give: square k-space for Cartesian, **disk** for radial and spiral | the full square-k-space image, **the same for all three** |
+| What | the best image **this design** can give: square k-space for Cartesian, **disk** for radial and spiral | full square k-space at each design’s TE |
 | Shows | the error of the reconstruction or the imperfection only | a fair comparison of all designs against one reference |
 
 For Cartesian both numbers are always equal. For radial and spiral the second is slightly higher, because a
@@ -225,7 +246,7 @@ A correction close to **ideal** is as good as possible; close to **uncorrected**
 | | B0 off-resonance | Gradient delay + eddy currents | Head motion |
 |---|---|---|---|
 | **What it is** | the magnetic field is not uniform (air/tissue boundaries, imperfect shimming): spins precess at a slightly wrong frequency | the gradient chain plays the waveforms late and distorted, so k-space is sampled at the wrong positions | the head shifts and rotates during the scan |
-| **How it is simulated** | each spin gets the field of a realistic map (0-200 Hz peak) in the Bloch simulation | the demanded gradients pass through a per-axis model (delay + short and long eddy terms); the Bloch simulation uses the resulting actual k-space path | each TR uses the rotated k-space path R^T k and the phase exp(-i 2 pi k.d): exact for rigid in-plane motion |
+| **How it is simulated** | each spin gets the field of a realistic map (0-200 Hz peak) in the MRzero simulation | the demanded gradients pass through a per-axis model (delay + short and long eddy terms); the MRzero simulation uses the resulting actual k-space path | each TR uses the rotated k-space path R^T k and the phase exp(-i 2 pi k.d): exact for rigid in-plane motion |
 | **Effect: Cartesian** | small shift and blur | almost none from the delay; mild blur from eddy currents | ghosts along the phase-encode direction |
 | **Effect: radial** | blur | severe blur and streaks | streaks |
 | **Effect: spiral** | **strongest** blur (longest readout) | severe blur and swirl | blur and rings |
@@ -393,6 +414,42 @@ k-space centre and is compared with a reference image at trial rotations and shi
 
 ## 9. How to run
 
+### Study cases and present a demo
+
+From the repository root, use the same Python environment as the simulator.
+
+```bash
+python -m pip install -r requirements.txt
+python simulator_viewer.py
+```
+
+The viewer opens at [localhost](http://127.0.0.1:8765/). Use `--port 8766` for another port or
+`--no-browser` to start just the server. Keep the server running while using the viewer.
+
+- **Case studies** opens with spiral reconstruction. Choose a trajectory and adjust the scan settings.
+  The two image menus let you compare the reference, reconstruction, corrections and available maps.
+  Click an image to enlarge it. Cycle through 1×, 2× and 4× zoom and move across either image to inspect
+  the same location on both. The displayed phantom is BrainWeb subject 05, axial slice 64.
+- **Playback** shows selected imaging shots after 150 dummy excitations. For reconstruction and B₀, the
+  reconstruction or uncorrected image builds up. For gradients and motion, the corrected image builds up.
+  The other image stays fixed. The metric strip always describes the final reconstruction or primary
+  correction against the design's own reference. Scan time excludes setup and calibration.
+- **Compare results** reads the batch CSVs, preferring local outputs. These can differ from the full
+  simulation if the batch used quick mode. The original figures show fixed examples from each experiment.
+  **Inspect live scan** opens the same configuration with pulse waveforms or the motion trace.
+- **Present** (P) hides study controls. Use **Play tour** to reset to the four presets and play them
+  in order. The arrow keys change cases, Space plays or pauses the scan, F toggles full screen where
+  supported, and Esc exits. The tour loads spiral reconstruction, 200 Hz spiral off-resonance,
+  strong radial gradient errors and 4 mm / 4° Cartesian motion.
+- **Export** saves a 1920 × 1080 PNG with the two selected final images or a silent eight-second WebM
+  with the standard pair for the case. Keep the tab visible while recording. Video export requires
+  a browser with WebM MediaRecorder and canvas capture.
+
+The four clean, unsmoothed MRzero presets are compressed simulator responses under `viewer/demos/`.
+They replay locally without GPU computation. The viewer checks `outputs/viewer_cache/` first.
+New configurations require CUDA unless you explicitly enable the slow CPU path described below.
+To refresh a cached case, use **Recompute** in Live scan and reload the viewer.
+
 ### On Colab (recommended: A100 or L4 GPU)
 1. On your computer, from the project folder:
 
@@ -402,7 +459,8 @@ k-space centre and is compared with a reference image at trial rotations and shi
 2. Open `notebooks/run_on_colab.ipynb` in Colab, choose **Runtime > Change runtime type > GPU** (A100 or
    L4), then **Runtime > Run all**.
 3. Upload `colab_bundle.zip` when cell 2 asks. Nothing else needs uploading.
-4. The last cell downloads `results.zip`. The full run takes about **9 minutes on an A100**.
+4. The last cell downloads `results.zip`. Leave `QUICK = False` for the full experiment.
+   The notebook installs dependencies from `requirements.txt` and uses a fresh folder for each upload.
 
 ### Locally (needs a CUDA GPU)
     pip install -r requirements.txt
@@ -422,11 +480,11 @@ results**. Run scripts from the repository root.
 ### Folders
 | Folder | What it is |
 |---|---|
-| `mrisim/` | the simulator library (sequences, Bloch simulation, reconstruction, imperfections, corrections) |
+| `mrisim/` | the simulator library (sequences, MRzero simulation, reconstruction, imperfections, corrections) |
 | `steps/` | the four steps + summary: the scripts you run |
 | `data/` | the BrainWeb phantom |
 | `notebooks/` | `run_on_colab.ipynb`: runs everything on a Colab GPU |
-| `results/colab_a100/` | **the real results** (full run on a Colab A100). Start with `RESULTS_EXPLAINED.md` |
+| `results/colab_a100/` | Archived A100 run from the previous simulator |
 | `outputs/` | *not in the repository; appears when you run the code*: where the scripts write. Copy a finished run to `results/<name>/` to keep it. `--quick` test runs also write here. |
 
 Never kept in the repository (regenerated): `outputs/`, `results.zip`, `colab_bundle.zip`, `*.seq` in the root.
@@ -435,10 +493,10 @@ Never kept in the repository (regenerated): `outputs/`, `results.zip`, `colab_bu
 | File | Contents |
 |---|---|
 | `mrisim/config.py` | all shared parameters |
-| `mrisim/phantom.py` | BrainWeb slice on the simulation grid; ground truth (Ernst formula, band-limited to square or disk k-space) |
+| `mrisim/phantom.py` | BrainWeb slice on the simulation grid; square or disk filtering of MRzero voxel magnitudes |
 | `mrisim/sequences.py` | PyPulseq sequences: Cartesian, radial, spiral; field-map second echo; orbital navigator |
 | `mrisim/seq_io.py` | `.seq` file -> k(t), ADC times, pulse times, flip angles, TE |
-| `mrisim/bloch.py` | the Bloch engine (GPU), with optional per-spin off-resonance |
+| `mrisim/mrzero.py` | MRzero sequence and phantom conversion, signal and voxel measurements |
 | `mrisim/gridding.py` | Kaiser-Bessel gridding as sparse GPU matrices |
 | `mrisim/dcf.py` | density compensation: ramp, spiral analytic, Voronoi, Pipe-Menon |
 | `mrisim/recon.py` | Cartesian inverse FFT |
@@ -459,7 +517,7 @@ Never kept in the repository (regenerated): `outputs/`, `results.zip`, `colab_bu
 
 ## 11. Output files and their columns
 
-Each run writes (and `results/colab_a100/` contains):
+The output layout is the same for the MRzero runs and the earlier archive.
 
 | Folder | Files |
 |---|---|
@@ -512,4 +570,4 @@ Each run writes (and `results/colab_a100/` contains):
 - Peters DC, Derbyshire JA, McVeigh ER. Centering the projection reconstruction trajectory: reducing gradient delay errors. *Magn Reson Med* 2003.
 - Fu ZW et al. Orbital navigator echoes for motion measurements in magnetic resonance imaging. *Magn Reson Med* 1995.
 - Atkinson D et al. Automatic correction of motion artifacts in magnetic resonance images using an entropy focus criterion. *IEEE Trans Med Imaging* 1997.
-- MRzero-Core repository (source of the BrainWeb phantom file `subject05.npz`).
+- [MRzero Core](https://github.com/MRsources/MRzero-Core) provides the simulator and the BrainWeb phantom file `subject05.npz`.

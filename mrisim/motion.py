@@ -4,7 +4,7 @@ Simulation (exact for rigid in-plane motion)
     During excitation p the head is rotated by theta_p about the isocentre and shifted by d_p:
     r -> R_p r + d_p. The signal of that excitation is then
         s(k) = sum m(r) exp(-i 2 pi k.(R_p r + d_p)) = O(R_p^T k) * exp(-i 2 pi k.d_p)
-    so the Bloch simulation is run with the rotated trajectory R_p^T k and the result is multiplied by the
+    so the MRzero simulation is run with the rotated trajectory R_p^T k and the result is multiplied by the
     phase exp(-i 2 pi k.d_p). The pose is constant within one TR (10 ms) and changes between TRs.
     Motion path: a slow drift plus one sudden head movement at 55 % of the scan (see path()). The same path
     is stretched over each design's scan, so the designs are compared by how they order k-space, not by

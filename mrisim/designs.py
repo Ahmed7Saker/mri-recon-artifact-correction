@@ -23,7 +23,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from mrisim import sequences, seq_io, bloch, recon, dcf, phantom
+from mrisim import sequences, seq_io, mrzero, recon, dcf, phantom
 from mrisim.gridding import KBGridder
 
 NAMES = ("cartesian", "radial", "spiral")
@@ -91,12 +91,21 @@ class Phantom:
         self.pd, self.t1, self.t2 = phantom.load_slice(cfg)
         self.pos, self.PD, self.T1, self.T2 = phantom.spin_arrays(cfg, self.pd, self.t1, self.t2)
         self.keep = self.pd > 0
+        self._contrast = {}
+
+    def contrast(self, TE):
+        """Ideal MRzero image at the first imaging excitation, before k-space filtering."""
+        if TE not in self._contrast:
+            fine = np.zeros_like(self.pd)
+            fine[self.keep] = mrzero.voxel_magnitudes(self.cfg, self.PD, self.T1, self.T2, TE)[0]
+            self._contrast[TE] = fine
+        return self._contrast[TE]
 
     def truths(self, design):
         """own    : what this design can ideally give (square k-space for Cartesian, disk for radial/spiral)
-           common : the full square k-space truth, the same reference for all three designs
+           common : full square k-space support for all three designs
            Both use the design's own TE (the contrast at TE is physics, not a reconstruction error)."""
-        args = (self.cfg, self.pd, self.t1, self.t2, design.TE)
+        args = (self.cfg, self.contrast(design.TE))
         square = phantom.ground_truth(*args, "square")
         own = square if design.name == "cartesian" else phantom.ground_truth(*args, "disk")
         return {"own": own, "common": square}
@@ -104,20 +113,20 @@ class Phantom:
     def simulate(self, design, k=None, df=None):
         """Noise-free signal of every ADC sample (complex NumPy). k: trajectory to simulate (default planned)."""
         k = design.k if k is None else k
-        return bloch.simulate(self.pos, self.PD, self.T1, self.T2, k, design.t_adc, design.t_exc,
+        return mrzero.simulate(self.pos, self.PD, self.T1, self.T2, k, design.t_adc, design.t_exc,
                               design.flips, df=df).numpy()
 
     def noise_sigma(self, design):
         """Noise standard deviation per complex sample for this design.
 
-        A spin contributes its steady-state magnetisation m to the signal; the Cartesian inverse FFT
+        A spin contributes its post-dummy magnetisation m to the signal. The Cartesian inverse FFT
         (1/M normalisation, M = N * N * readout_os samples) turns the (sim_N/N)^2 spins of a pixel into a
         pixel value of (sim_N/N)^2 * m and complex sample noise sigma into image noise sigma / sqrt(M).
         sigma is set so that (mean brain signal) / (image noise) = cfg.snr for Cartesian; other designs use
         the same receiver, so sigma scales with 1/sqrt(dwell).
         """
         cfg = self.cfg
-        level = phantom.ernst(self.pd, self.t1, self.t2, cfg.TR, 0.0, np.deg2rad(cfg.flip_deg))[self.keep].mean()
+        level = self.contrast(0.0)[self.keep].mean()
         M = cfg.N * cfg.N * cfg.readout_os
         sigma_cart = level * (cfg.sim_N / cfg.N) ** 2 * np.sqrt(M) / cfg.snr
         dwell_cart = cfg.dwell / cfg.readout_os

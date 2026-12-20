@@ -4,7 +4,7 @@ Motion (mrisim.motion.path): a slow drift plus one sudden head movement at 55 % 
 shift = peak rotation = 0, 1, 2, 4 (mm and degrees). All three designs get the same orbital navigator
 (a 1.28 ms circular readout after the imaging readout, every TR).
 For every design x motion level:
-    1) Bloch simulation with the head moving (exact rigid-motion model) + noise
+    1) MRzero simulation with the head moving (exact rigid-motion model) + noise
     2) reconstruct
          uncorrected  the design's normal reconstruction
          navigator    motion estimated from the navigators -> data and trajectory corrected -> gridding

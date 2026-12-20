@@ -26,7 +26,7 @@ rows, md = [], ["# Summary", "",
                 "(signal / noise, higher is better).",
                 "- **a / b** = NRMSE against the design's **own** truth / against the **common** truth. Own truth: the "
                 "best image this design can give (square k-space for Cartesian, disk for radial and spiral). Common "
-                "truth: the same full-square-k-space image for all three designs. Cartesian: a = b.",
+                "truth uses full square k-space at each design's TE. For Cartesian, a = b.",
                 "- **clean** = no noise (shows only the imperfection); **noisy** = with receiver noise (SNR about 30), "
                 "which alone gives about 3-5 % error.",
                 "- **smoothing**: none / mild (fades the outer 30 % of k-space) / hamming (strong). Less noise, more blur.",

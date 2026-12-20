@@ -35,8 +35,10 @@ if __name__ == "__main__":
     os.makedirs(os.path.join("outputs", "logs"), exist_ok=True)
     t0 = time.time()
     ok = {m: run(m, extra) for m in STEPS}
-    run("steps.summary", [])
+    ok["steps.summary"] = run("steps.summary", [])
     shutil.make_archive("results", "zip", "outputs")
     print(f"\nall done in {(time.time() - t0) / 60:.1f} min -> results.zip")
     for m, good in ok.items():
         print(f"   {m:30s} {'ok' if good else 'FAILED: see outputs/logs'}")
+    if not all(ok.values()):
+        sys.exit("Incomplete run. See the logs in results.zip for details.")

@@ -1,4 +1,4 @@
-# tested versions (Python 3.12). On Colab only pypulseq needs installing.
+MRzeroCore==1.6.0
 pypulseq==1.5.0.post1
 torch>=2.2
 numpy>=1.26

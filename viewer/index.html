@@ -1,0 +1,2040 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Non-Cartesian MRI Simulator Studio</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #131c31;
+      --card2: #192540;
+      --border: #263554;
+      --fg: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-fg: #ffffff;
+      --c1: #38bdf8;
+      --c2: #34d399;
+      --c3: #fbbf24;
+      --c4: #f87171;
+      --c5: #a78bfa;
+      --c6: #22d3ee;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --err: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .container { max-width: 1480px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .between { justify-content: space-between; }
+    h1 { font-size: 18px; margin: 0; font-weight: 700; letter-spacing: -0.01em; }
+    h2 { font-size: 14px; margin: 0; font-weight: 600; }
+    h3 { font-size: 12.5px; margin: 0; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .muted { color: var(--muted); }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 3px 9px; border-radius: 999px; font-size: 12px;
+      border: 1px solid var(--border); background: var(--card2);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .btn {
+      cursor: pointer; border: 1px solid var(--border); background: var(--card2); color: var(--fg);
+      padding: 6px 12px; border-radius: 7px; font-size: 12.5px; font-weight: 500;
+      display: inline-flex; align-items: center; gap: 6px; transition: all 0.14s ease;
+    }
+    .btn:hover { border-color: var(--primary); background: #1e2d4d; }
+    .btn.primary { background: var(--primary); border-color: var(--primary); color: var(--primary-fg); }
+    .btn.primary:hover { filter: brightness(1.1); }
+    .btn.ok { background: #059669; border-color: #10b981; color: #fff; }
+    .btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    select, input[type="number"], input[type="text"] {
+      background: var(--bg); color: var(--fg); border: 1px solid var(--border);
+      padding: 5px 8px; border-radius: 6px; font-size: 12.5px;
+    }
+    input[type="range"] { accent-color: var(--primary); cursor: pointer; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; background: var(--bg); padding: 4px; border-radius: 9px; border: 1px solid var(--border); }
+    .tab-btn {
+      cursor: pointer; border: none; background: transparent; color: var(--muted);
+      padding: 7px 13px; border-radius: 6px; font-size: 12.5px; font-weight: 600; transition: 0.15s;
+    }
+    .tab-btn:hover { color: var(--fg); }
+    .tab-btn.active { background: var(--primary); color: #fff; }
+    .hidden { display: none !important; }
+    .grid-12 { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 14px; }
+    .col-12 { grid-column: span 12; }
+    .col-8 { grid-column: span 8; }
+    .col-7 { grid-column: span 7; }
+    .col-6 { grid-column: span 6; }
+    .col-5 { grid-column: span 5; }
+    .col-4 { grid-column: span 4; }
+    .col-3 { grid-column: span 3; }
+    @media (max-width: 1080px) {
+      .col-8, .col-7, .col-6, .col-5, .col-4, .col-3 { grid-column: span 12; }
+    }
+    .img-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 12px; }
+    .img-card {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 8px;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+    }
+    canvas { touch-action: none; user-select: none; -webkit-user-select: none; }
+    .img-card img {
+      width: 100%; max-width: 220px; aspect-ratio: 1/1; image-rendering: pixelated;
+      border-radius: 5px; border: 1px solid #1e293b; background: #000; cursor: zoom-in;
+    }
+    .figure-img {
+      width: 100%; border-radius: 8px; border: 1px solid var(--border); background: #fff; cursor: zoom-in;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; position: sticky; top: 0; background: var(--card); }
+    tr:hover td { background: rgba(59, 130, 246, 0.07); }
+    pre.terminal {
+      background: #060a14; color: #cbd5e1; border: 1px solid var(--border); border-radius: 8px;
+      padding: 10px 12px; font-size: 12px; max-height: 240px; overflow-y: auto; margin: 0;
+      white-space: pre-wrap; word-break: break-word;
+    }
+    .pipeline-bar {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px;
+    }
+    .pipe-step {
+      background: var(--card2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px;
+      cursor: pointer; transition: 0.15s;
+    }
+    .pipe-step:hover, .pipe-step.active { border-color: var(--primary); background: rgba(59, 130, 246, 0.14); }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 999;
+      display: flex; align-items: center; justify-content: center; padding: 24px;
+    }
+    .modal-backdrop img { max-width: 96vw; max-height: 92vh; border-radius: 8px; background: #fff; }
+  </style>
+  <link rel="stylesheet" href="/studio.css">
+</head>
+<body>
+  <div class="container">
+
+    <header class="topbar">
+      <div class="brand"><svg viewBox="-22 -22 44 44" id="logo" aria-hidden="true"></svg>MRI Studio</div>
+      <nav id="main-tabs" aria-label="Workspace">
+        <button class="tab-btn active" data-tab="steps" data-icon="layers">Case studies</button>
+        <button class="tab-btn" data-tab="live" data-icon="pulse">Live scan</button>
+        <button class="tab-btn" data-tab="phantom" data-icon="brain">Phantom</button>
+        <button class="tab-btn" data-tab="seq" data-icon="seq">Sequences</button>
+        <button class="tab-btn" data-tab="sketch" data-icon="pen">Pulse designer</button>
+      </nav>
+      <div class="row">
+        <span id="gpu-badge" class="muted"></span>
+        <button class="btn primary" id="present" data-icon="present" title="Present case studies (P)">Present</button>
+      </div>
+    </header>
+    <!-- LIVE BATCH JOB DRAWER (Shown when re-running a step on CUDA) -->
+    <div id="job-drawer" class="card hidden" style="border-color: var(--warn)">
+      <div class="row between" style="margin-bottom:8px">
+        <div class="row">
+          <span class="dot" id="job-dot" style="background:var(--warn)"></span>
+          <strong id="job-title">Running CUDA Simulation...</strong>
+          <span id="job-timer" class="mono muted"></span>
+        </div>
+        <div class="row">
+          <button id="btn-stop-job" class="btn" style="border-color:var(--err);color:var(--err)">Stop</button>
+          <button id="btn-hide-job" class="btn">Hide Log</button>
+        </div>
+      </div>
+      <pre id="job-log" class="terminal mono"></pre>
+    </div>
+
+    <div id="tab-steps" class="tab-panel">
+      <aside>
+        <div class="library">
+          <h3>Case library</h3>
+          <nav id="cases" aria-label="Case library"></nav>
+          <button class="side-action" id="summary" data-icon="bars">Study summary</button>
+        </div>
+        <div class="settings">
+          <div class="row between"><h3>Scan settings</h3><button id="reset" data-icon="reset" title="Reset this case" aria-label="Reset this case"></button></div>
+          <div id="step-filters"></div>
+          <button id="btn-jump-watch" class="btn" data-icon="pulse">Inspect live scan</button>
+        </div>
+        <details class="batch">
+          <summary>Batch simulations</summary>
+          <label><input type="checkbox" id="chk-quick-run"> Quick mode</label>
+          <button id="btn-rerun-step" class="btn">Run this step</button>
+          <button id="btn-rerun-all" class="btn">Run all steps</button>
+        </details>
+      </aside>
+      <main>
+        <div class="showbar">
+          <div class="row"><button id="exit" class="btn" data-icon="back">Exit</button><span id="position"></span></div>
+          <div class="row">
+            <button class="btn" id="prev" data-icon="left" title="Previous case (←)" aria-label="Previous case"></button>
+            <button class="btn" id="next" data-icon="right" title="Next case (→)" aria-label="Next case"></button>
+            <button class="btn primary" id="tour"></button>
+            <button class="btn" id="full" data-icon="expand" title="Toggle full screen (F)" aria-label="Toggle full screen"></button>
+          </div>
+        </div>
+        <section id="workspace">
+          <div class="heading row between">
+            <div><h1 id="case-title">Image reconstruction</h1><div id="protocol" class="muted">Loading BrainWeb simulation…</div></div>
+            <div class="row tools">
+              <div id="designs" role="group" aria-label="Sampling trajectory"></div>
+              <div class="export-wrap">
+                <button class="btn" id="export" data-icon="download" disabled>Export</button>
+                <div id="exports" hidden>
+                  <button id="png" data-icon="image">Slide image (.png)</button>
+                  <button id="video" data-icon="video">Demo clip (.webm)</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div id="capture-status" role="status"></div>
+          <section id="stage">
+            <div class="panes">
+              <article>
+                <div class="pane-top"><strong>k-space trajectory</strong><span class="tag" id="path-name"></span></div>
+                <div class="screen"><canvas id="path" aria-label="Sampled k-space"></canvas></div>
+                <div class="caption" id="path-key"></div>
+              </article>
+              <article>
+                <div class="pane-top"><select id="middle" aria-label="Middle image"></select><button class="zoom" data-icon="expand" aria-label="Enlarge middle image"></button></div>
+                <div class="screen"><img id="middle-img" alt=""></div>
+                <div class="caption" id="middle-info"></div>
+              </article>
+              <article>
+                <div class="pane-top"><select id="right" aria-label="Right image"></select><button class="zoom" data-icon="expand" aria-label="Enlarge right image"></button></div>
+                <div class="screen"><img id="right-img" alt=""></div>
+                <div class="caption" id="right-info"></div>
+              </article>
+            </div>
+            <div id="playback">
+              <button id="play" class="btn primary" aria-label="Play scan" title="Play or pause (Space)" data-icon="play"></button>
+              <button id="restart" data-icon="reset" title="Restart scan" aria-label="Restart scan"></button>
+              <span id="shots" class="mono"></span>
+              <input type="range" aria-label="Scan progress" id="progress" min="0" max="0" value="0">
+              <select id="speed" aria-label="Playback speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+              <button id="magnify" title="Linked image zoom" data-icon="zoom">1×</button>
+            </div>
+            <div id="scan-status" role="status">Loading scan…</div>
+          </section>
+          <div id="scores"></div>
+          <div id="finding"><span data-icon="bulb"></span><div id="insight"></div></div>
+        </section>
+        <section id="overview" hidden>
+          <h1>Study summary</h1>
+          <p class="muted">Clean data without smoothing at the strongest setting for each imperfection. Values show NRMSE against each trajectory’s own reference.</p>
+          <div id="summary-grid"></div>
+        </section>
+        <section class="card" id="analysis">
+          <div class="row between">
+            <h2>Compare results</h2>
+            <div class="row"><span class="muted" id="step-source-tag"></span>
+              <select id="metric-select" aria-label="Comparison metric">
+                <option value="nrmse_own_pct">NRMSE · own (%) ↓</option>
+                <option value="nrmse_common_pct">NRMSE · common (%) ↓</option>
+                <option value="ssim_own">SSIM · own ↑</option>
+                <option value="psnr_own_db">PSNR · own (dB) ↑</option>
+              </select>
+            </div>
+          </div>
+          <div id="bars"></div>
+          <p class="muted" id="metric-help"></p>
+          <details><summary id="data-title">All measurements</summary>
+            <div class="scroll"><table><thead id="step-thead"></thead><tbody id="step-tbody" class="mono"></tbody></table></div>
+          </details>
+          <details id="figures"><summary>Original experiment figures</summary><div id="step-figures"></div></details>
+          <details><summary id="log-title">Execution log</summary><pre id="step-log-view" class="terminal mono"></pre></details>
+        </section>
+      </main>
+    </div>
+
+    <!-- ==================== TAB 2: WATCH LIVE SCAN (TR-BY-TR PROGRESSIVE PLAYER) ==================== -->
+    <div id="tab-live" class="tab-panel hidden" style="display:flex;flex-direction:column;gap:14px">
+      <div class="card" style="display:flex;flex-direction:column;gap:12px">
+        <div class="row between">
+          <div class="row">
+            <label>Design:
+              <select id="lv-design">
+                <option value="cartesian">Cartesian (128 lines)</option>
+                <option value="radial">Radial (201 spokes)</option>
+                <option value="spiral" selected>Spiral (20 interleaves)</option>
+              </select>
+            </label>
+            <label>Imperfection:
+              <select id="lv-imp">
+                <option value="none">None (Step 1 Ideal)</option>
+                <option value="b0">B0 Off-Resonance (Step 2)</option>
+                <option value="gradients">Gradient Delay + Eddy (Step 3)</option>
+                <option value="motion">Rigid Head Motion (Step 4)</option>
+              </select>
+            </label>
+            <label id="lv-sev-wrap" class="hidden">Severity:
+              <select id="lv-sev"></select>
+            </label>
+            <label>Noise:
+              <select id="lv-noise">
+                <option value="clean">Clean (No Noise)</option>
+                <option value="noisy">Noisy (SNR 30)</option>
+              </select>
+            </label>
+            <label>DCF:
+              <select id="lv-dcf">
+                <option value="pipe-menon" selected>Pipe-Menon</option>
+                <option value="voronoi">Voronoi</option>
+                <option value="ramp">Ramp (Radial)</option>
+                <option value="analytic">Analytic (Spiral)</option>
+                <option value="fft">IFFT (Cartesian)</option>
+              </select>
+            </label>
+            <label>Smoothing:
+              <select id="lv-smooth">
+                <option value="none" selected>None</option>
+                <option value="mild">Mild (Tukey 0.3)</option>
+                <option value="hamming">Hamming</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="row">
+            <button id="btn-watch-run" class="btn primary">Run scan</button>
+            <button id="btn-watch-resim" class="btn" title="Bypass cache and run fresh on CUDA">Recompute</button>
+          </div>
+        </div>
+
+        <!-- Pipeline Stage Breadcrumb -->
+        <div id="lv-log-strip" class="mono muted" style="background:var(--bg);padding:8px 12px;border-radius:7px;border:1px solid var(--border);font-size:12px">
+          Preparing scan…
+        </div>
+      </div>
+
+      <details><summary>Simulation log</summary><pre class="terminal" id="lv-log"></pre></details>
+      <div class="grid-12">
+        <!-- 1. 2D k-space filling TR by TR -->
+        <div class="col-4 card" style="display:flex;flex-direction:column;gap:8px">
+          <div class="row between">
+            <h2>k-space trajectory</h2>
+            <span id="lv-shot-badge" class="badge mono">TR 0 / 0</span>
+          </div>
+          <canvas id="lv-kspace-canvas" style="width:100%;height:300px;display:block;background:#070b14;border-radius:8px"></canvas>
+          <div class="row between muted" style="font-size:12px">
+            <span>Blue · planned &nbsp; Red · shifted &nbsp; Gold · current</span>
+            <span id="lv-scan-meta" class="mono"></span>
+          </div>
+        </div>
+
+        <!-- 2. Progressive Reconstructed Brain Image -->
+        <div class="col-4 card" style="display:flex;flex-direction:column;gap:8px;align-items:center">
+          <div class="row between" style="width:100%">
+            <h2>Progressive image</h2>
+            <span id="lv-live-nrmse" class="badge mono">NRMSE: --</span>
+          </div>
+          <img id="lv-prog-img" alt="Progressive Reconstruction" style="width:100%;max-width:295px;aspect-ratio:1/1;image-rendering:pixelated;background:#000;border-radius:8px;border:1px solid var(--border)" />
+          <div class="row" style="width:100%">
+            <button id="btn-lv-playpause" class="btn primary">&#9654; Replay</button>
+            <input id="lv-frame-slider" type="range" min="0" max="0" value="0" style="flex:1" />
+            <select id="lv-fps" title="Playback speed">
+              <option value="480">Slow</option>
+              <option value="250" selected>Normal</option>
+              <option value="110">Fast</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 3. Active TR Pulse / Motion Curve -->
+        <div class="col-4 card" style="display:flex;flex-direction:column;gap:8px">
+          <div class="row between">
+            <h2 id="lv-aux-title">Pulse sequence</h2>
+            <button id="btn-inspect-seq" class="btn">Inspect TR</button>
+          </div>
+          <canvas id="lv-aux-canvas" style="width:100%;height:300px;display:block;background:#070b14;border-radius:8px"></canvas>
+          <div id="lv-extra-caption" class="muted mono" style="font-size:11.5px"></div>
+        </div>
+      </div>
+
+      <!-- Final Comparison Outcomes -->
+      <div class="card" style="display:flex;flex-direction:column;gap:10px">
+        <h2>Final image comparison</h2>
+        <div id="lv-comparisons" class="img-grid"></div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 3: PHANTOM & DUMMY TR PHYSICS ==================== -->
+    <div id="tab-phantom" class="tab-panel hidden" style="display:flex;flex-direction:column;gap:14px">
+      <div class="card row between">
+        <div>
+          <h2>BrainWeb Subject 05 (Axial Slice 64) &amp; Steady-State Physics</h2>
+          <div id="ph-meta" class="muted mono" style="margin-top:3px">Loading phantom spin arrays...</div>
+        </div>
+      </div>
+
+      <div class="grid-12">
+        <div class="col-7 card" style="display:flex;flex-direction:column;gap:10px">
+          <h2>Phantom Tissue Maps &amp; MRzero Ground Truths</h2>
+          <div id="ph-maps-grid" class="img-grid"></div>
+        </div>
+
+        <div class="col-5 card" style="display:flex;flex-direction:column;gap:10px">
+          <h2>Why 150 Dummy Pulses? Transverse Signal Mxy Across TRs</h2>
+          <div class="muted">
+            With TR = 10 ms &ll; T1, longitudinal magnetization Mz drops after every 15&deg; flip until T1 recovery balances RF depletion (steady state). Recording during TR 1..150 would weight k-space unevenly!
+          </div>
+          <canvas id="ph-dummy-canvas" style="width:100%;height:300px;display:block;background:#070b14;border-radius:8px"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 4: PULSE SEQUENCE (.SEQ) INSPECTOR ==================== -->
+    <div id="tab-seq" class="tab-panel hidden" style="display:flex;flex-direction:column;gap:14px">
+      <div class="card" style="display:flex;flex-direction:column;gap:10px">
+        <div class="row between">
+          <div class="row" id="seq-file-btns"></div>
+          <label class="btn">
+            + Load Local .seq
+            <input type="file" id="seq-upload" accept=".seq,.txt" class="hidden" />
+          </label>
+        </div>
+
+        <div class="row between" style="padding-top:8px;border-top:1px solid var(--border)">
+          <div class="row" style="flex:1;min-width:280px">
+            <span class="muted">TR:</span>
+            <button id="sq-prev" class="btn">&larr;</button>
+            <input id="sq-tr-num" type="number" min="1" value="151" class="mono" style="width:74px;text-align:center" />
+            <button id="sq-next" class="btn">&rarr;</button>
+            <span id="sq-tr-badge" class="badge mono">Imaging #1</span>
+            <input id="sq-tr-slider" type="range" min="1" max="278" value="151" style="flex:1;min-width:120px" />
+            <button class="btn sq-jump" data-j="dummy">Dummy #1</button>
+            <button class="btn sq-jump" data-j="img1">1st Img</button>
+            <button class="btn sq-jump" data-j="mid">Mid Img</button>
+          </div>
+
+          <div class="row">
+            <select id="sq-span">
+              <option value="1">1 TR</option>
+              <option value="2">2 TRs</option>
+              <option value="4">4 TRs</option>
+              <option value="overlay">Overlay Imaging TRs</option>
+            </select>
+            <label class="row" style="gap:4px;cursor:pointer">
+              <input type="checkbox" id="sq-trim" checked />
+              <span>Zoom Active</span>
+            </label>
+            <button id="btn-sq-anim" class="btn primary">&#9654; Draw Pulse</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-12">
+        <div class="col-8 card" style="display:flex;flex-direction:column;gap:8px">
+          <div class="row between">
+            <h2>Pulse Timing Diagram (RF, Gx, Gy, Gz, ADC)</h2>
+            <span id="sq-hover-info" class="mono muted">Hover waveform to inspect</span>
+          </div>
+          <canvas id="sq-wave-canvas" style="width:100%;height:390px;display:block;background:#070b14;border-radius:8px;cursor:crosshair"></canvas>
+        </div>
+        <div class="col-4 card" style="display:flex;flex-direction:column;gap:8px">
+          <div class="row between">
+            <h2>2D k-Space Path (kx, ky)</h2>
+            <span id="sq-k-coord" class="mono muted">k = (0, 0)</span>
+          </div>
+          <canvas id="sq-k-canvas" style="width:100%;height:330px;display:block;background:#070b14;border-radius:8px"></canvas>
+          <div id="sq-meta-line" class="muted mono" style="font-size:12px"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 5: DRAW CUSTOM PULSE & CUDA BRAIN SCAN ==================== -->
+    <div id="tab-sketch" class="tab-panel hidden" style="display:flex;flex-direction:column;gap:14px">
+      <div class="card" style="display:flex;flex-direction:column;gap:10px">
+        <div class="row between">
+          <div class="row">
+            <strong>Choose Channel to Draw:</strong>
+            <div class="row" id="sk-target-btns" style="gap:5px">
+              <button type="button" class="btn active" data-skt="kspace">2D k-Space (kx, ky)</button>
+              <button type="button" class="btn" data-skt="gx">Gx Waveform</button>
+              <button type="button" class="btn" data-skt="gy">Gy Waveform</button>
+              <button type="button" class="btn" data-skt="gz">Gz Waveform</button>
+              <button type="button" class="btn" data-skt="rf">RF |B1| Pulse</button>
+            </div>
+          </div>
+
+          <div class="row">
+            <span class="muted">Tool:</span>
+            <button type="button" id="sk-tool-free" class="btn active">&#9998; Freehand</button>
+            <button type="button" id="sk-tool-line" class="btn">&#9585; Line / Ramp</button>
+            <button type="button" id="sk-btn-smooth" class="btn" title="Smooth jitter to reduce slew rate">Smooth</button>
+            <button type="button" id="sk-btn-clear" class="btn">Clear</button>
+            <button type="button" id="sk-btn-play" class="btn">&#9654; Play Pulse</button>
+            <button type="button" id="sk-btn-export" class="btn">&darr; Export .seq</button>
+          </div>
+        </div>
+
+        <div class="row between" style="padding-top:8px;border-top:1px solid var(--border)">
+          <div class="row">
+            <label>Template:
+              <select id="sk-preset">
+                <option value="custom">Custom Drawn</option>
+                <option value="spiral" selected>Archimedean Spiral</option>
+                <option value="rosette">Rosette Petal</option>
+                <option value="radial">Radial Spoke</option>
+                <option value="cartesian">Cartesian Line</option>
+                <option value="clear">Blank / Zero</option>
+              </select>
+            </label>
+            <label>Interleaves:
+              <input id="sk-interleaves" type="number" min="1" max="128" value="20" style="width:62px" class="mono" />
+            </label>
+            <label>Readout (ms):
+              <input id="sk-dur" type="number" min="0.8" max="10" step="0.2" value="3.6" style="width:64px" class="mono" />
+            </label>
+            <label>Flip (&deg;):
+              <input id="sk-flip" type="number" min="5" max="90" value="15" style="width:56px" class="mono" />
+            </label>
+            <select id="sk-noise">
+              <option value="clean">Clean</option>
+              <option value="noisy">Noisy (SNR 30)</option>
+            </select>
+            <label class="row muted" style="gap:4px;cursor:pointer" title="Automatically ramp from k=(0,0) to where your drawn stroke begins">
+              <input type="checkbox" id="sk-prephase" checked />
+              <span>Auto-Prephase from k=0</span>
+            </label>
+          </div>
+
+          <div class="row">
+            <span id="sk-hw-badge" class="badge mono">Peak |G|: -- mT/m | Slew: -- T/m/s</span>
+            <button type="button" id="btn-sk-sim" class="btn ok">&#9889; Scan BrainWeb with Drawn Pulse (CUDA)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-12">
+        <div class="col-5 card" style="display:flex;flex-direction:column;gap:8px">
+          <div class="row between">
+            <h2>1. Draw Pulse Waveforms (Click &amp; Drag Any Lane!)</h2>
+            <span class="mono muted" style="font-size:11.5px">RF, Gx, Gy, Gz</span>
+          </div>
+          <canvas id="sk-grad-canvas" style="width:100%;height:340px;display:block;background:#070b14;border-radius:8px;cursor:crosshair;touch-action:none"></canvas>
+          <div class="muted mono" style="font-size:11.5px">Drag directly on RF, Gx, Gy, or Gz — 2D k-space updates live via k(t) = &gamma; &int; G(t) dt</div>
+        </div>
+
+        <div class="col-4 card" style="display:flex;flex-direction:column;gap:8px">
+          <div class="row between">
+            <h2>2. Draw 2D k-Space k(t) (Click &amp; Drag!)</h2>
+            <span id="sk-k-live" class="mono muted" style="font-size:11.5px">(-64..+64 &Delta;k)</span>
+          </div>
+          <canvas id="sk-draw-canvas" style="width:100%;height:340px;display:block;background:#070b14;border-radius:8px;cursor:crosshair;touch-action:none"></canvas>
+          <div class="muted" style="font-size:12px">Rotated into <strong id="sk-il-lbl">20</strong> interleaves. Gradients update live via G = (1/&gamma;) dk/dt.</div>
+        </div>
+
+        <div class="col-3 card" style="display:flex;flex-direction:column;gap:8px">
+          <div class="row between">
+            <h2>3. CUDA Scan Result</h2>
+            <span id="sk-sim-score" class="badge mono">Ready</span>
+          </div>
+          <div id="sk-result-box" class="img-grid" style="grid-template-columns:1fr">
+            <div class="muted" style="padding:36px 10px;text-align:center">
+              Sketch on <strong>Waveforms</strong> or <strong>2D k-Space</strong>, then click <strong>Scan BrainWeb with Drawn Pulse (CUDA)</strong>!
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- LIGHTBOX MODAL -->
+  <div id="lightbox" class="modal-backdrop hidden">
+    <img id="lightbox-img" src="" alt="Zoomed view" />
+  </div>
+
+  <script src="/capture.js"></script>
+  <script src="/study.js"></script>
+  <script>
+  (() => {
+    const HZ_PER_MTM = 42577.478;
+
+    const state = {
+      status: null,
+      results: null,
+      phantom: null,
+      activeTab: 'steps',
+      activeStep: 'step1_reconstruction',
+      // Live Watch Scan
+      liveData: null,
+      liveFrameIdx: 0,
+      livePlaying: false,
+      liveTimer: null,
+
+      // Parsed .seq cache
+      seqs: {},
+      activeSeqName: 'cartesian.seq',
+      sqTR: 151,
+      sqSpan: '1',
+      sqTrim: true,
+      sqPlay: 1.0,
+      sqAnim: false,
+      sqHoverMs: null,
+
+      // Custom Sketch
+      sketch: {
+        target: 'kspace', // 'kspace' | 'gx' | 'gy' | 'gz' | 'rf'
+        tool: 'free',     // 'free' | 'line'
+        rf: new Float32Array(40),
+        kx: new Float32Array(360),
+        ky: new Float32Array(360),
+        gx: new Float32Array(360),
+        gy: new Float32Array(360),
+        gz: new Float32Array(360),
+        playFrac: 1.0,
+        playing: false,
+        drawing: false,
+        activeCanvas: null,
+        lastIdx: -1,
+        lineAnchor: null,
+        snapshotArr: null,
+        rawPts: []
+      }
+    };
+
+    // -------------------- LIGHTBOX --------------------
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightbox-img');
+    function attachZoom(imgEl) {
+      imgEl.onclick = () => {
+        lightboxImg.src = imgEl.src;
+        lightbox.classList.remove('hidden');
+      };
+    }
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && !lightbox.classList.contains('hidden')) {
+        lightbox.classList.add('hidden');
+        e.stopImmediatePropagation();
+      }
+    });
+    lightbox.onclick = () => lightbox.classList.add('hidden');
+
+    function hiDPI(canvas, hCss) {
+      const dpr = window.devicePixelRatio || 1;
+      const w = Math.max(240, Math.floor(canvas.getBoundingClientRect().width));
+      const h = hCss || Math.max(180, Math.floor(canvas.getBoundingClientRect().height));
+      if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, w, h };
+    }
+
+    // -------------------- API FETCHERS --------------------
+    async function refreshStatusAndResults() {
+      const [stRes, resRes] = await Promise.all([fetch('/api/status'), fetch('/api/results')]);
+      state.status = await stRes.json();
+      state.results = await resRes.json();
+
+      const g = state.status.gpu;
+      const badge = document.getElementById('gpu-badge');
+      badge.innerHTML = `<span class="dot" style="background:${g.cuda_available ? 'var(--ok)' : 'var(--warn)'}"></span> ${g.device_name}${g.vram_gb ? ` (${g.vram_gb} GB)` : ''}`;
+
+      badge.title = g.device_name;
+      badge.lastChild.textContent = g.cuda_available ? ' CUDA ready' : ' CPU';
+      study.refresh();
+    }
+
+    // -------------------- TAB SWITCHING --------------------
+    document.querySelectorAll('#main-tabs .tab-btn').forEach(btn => {
+      btn.onclick = () => switchTab(btn.dataset.tab);
+    });
+
+    async function switchTab(tab, fromStudy = false) {
+      if (tab !== 'steps') study.pause();
+      if (tab !== 'live') stopLiveMovie();
+      window.scrollTo(0,0);
+      state.activeTab = tab;
+      document.querySelectorAll('#main-tabs .tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== `tab-${tab}`));
+
+      if (tab === 'steps') study.resize();
+      else if (tab === 'live') {
+        if (fromStudy) return;
+        if (!state.liveData) triggerWatchScan(false);
+        else renderLiveFrame();
+      } else if (tab === 'phantom') {
+        if (!state.phantom) {
+          const r = await fetch('/api/phantom');
+          state.phantom = await r.json();
+        }
+        renderPhantomTab();
+      } else if (tab === 'seq') {
+        await ensureSeqLoaded(state.activeSeqName);
+        renderSeqTab();
+      } else if (tab === 'sketch') {
+        drawSketchTab();
+      }
+    }
+
+    if (typeof createStudy !== 'function' || typeof drawTrajectory !== 'function') {
+      document.body.textContent = 'The viewer assets could not load. Restart simulator_viewer.py from the updated project and open its printed URL.';
+      return;
+    }
+    const study = createStudy(state, { hiDPI, attachZoom, switchTab, updateLiveSeverityOptions, triggerWatchScan });
+
+    // -------------------- BATCH CUDA STEP RUNNER --------------------
+    async function launchBatchJob(target) {
+      const quick = document.getElementById('chk-quick-run').checked;
+      document.getElementById('job-drawer').classList.remove('hidden');
+      const res = await fetch('/api/run_step', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ target, quick })
+      });
+      const snap = await res.json();
+      if (snap.error) { alert(snap.error); return; }
+      pollJobStatus();
+    }
+
+    document.getElementById('btn-rerun-step').onclick = () => launchBatchJob(state.activeStep);
+    document.getElementById('btn-rerun-all').onclick = () => launchBatchJob('all');
+    document.getElementById('btn-hide-job').onclick = () => document.getElementById('job-drawer').classList.add('hidden');
+    document.getElementById('btn-stop-job').onclick = () => fetch('/api/stop_job', { method: 'POST' });
+
+    async function pollJobStatus() {
+      const r = await fetch('/api/job_status');
+      const j = await r.json();
+      const logEl = document.getElementById('job-log');
+      logEl.textContent = (j.lines || []).join('\n');
+      logEl.scrollTop = logEl.scrollHeight;
+      document.getElementById('job-timer').textContent = j.duration_s ? `(${j.duration_s}s)` : '';
+      if (j.running) {
+        document.getElementById('job-title').textContent = `Running ${j.target}${j.quick ? ' (--quick)' : ''} on CUDA...`;
+        document.getElementById('job-dot').style.background = 'var(--warn)';
+        setTimeout(pollJobStatus, 900);
+      } else {
+        const ok = j.returncode === 0;
+        document.getElementById('job-title').textContent = ok
+          ? `Finished ${j.target} successfully!`
+          : `Job ${j.target} stopped (code ${j.returncode})`;
+        document.getElementById('job-dot').style.background = ok ? 'var(--ok)' : 'var(--err)';
+        await refreshStatusAndResults();
+      }
+    }
+
+    // -------------------- TAB 2: WATCH LIVE SCAN (TR-BY-TR PLAYER) --------------------
+    function updateLiveSeverityOptions() {
+      const imp = document.getElementById('lv-imp').value;
+      const wrap = document.getElementById('lv-sev-wrap');
+      const sel = document.getElementById('lv-sev');
+      sel.innerHTML = '';
+      if (imp === 'none') {
+        wrap.classList.add('hidden');
+        return;
+      }
+      wrap.classList.remove('hidden');
+      const opts = imp === 'b0'
+        ? [['200', '200 Hz Peak'], ['100', '100 Hz Peak'], ['50', '50 Hz Peak'], ['0', '0 Hz']]
+        : imp === 'gradients'
+          ? [['strong', 'Strong (5/3 us + eddy)'], ['moderate', 'Moderate'], ['mild', 'Mild'], ['none', 'None']]
+          : [['4', '4 mm / 4 deg'], ['2', '2 mm / 2 deg'], ['1', '1 mm / 1 deg'], ['0', '0 mm / 0 deg']];
+      opts.forEach(([v, t]) => {
+        const o = document.createElement('option');
+        o.value = v; o.textContent = t;
+        sel.appendChild(o);
+      });
+    }
+    document.getElementById('lv-imp').onchange = updateLiveSeverityOptions;
+    document.getElementById('lv-design').onchange = updateLiveDCF;
+    function updateLiveDCF() {
+      const design = document.getElementById('lv-design').value;
+      const sel = document.getElementById('lv-dcf');
+      const valid = design === 'cartesian' ? ['fft'] : ['pipe-menon','voronoi',design === 'radial' ? 'ramp' : 'analytic'];
+      for (const option of sel.options) option.disabled = !valid.includes(option.value);
+      if (!valid.includes(sel.value)) sel.value = valid[0];
+    }
+    updateLiveDCF();
+    let liveRequest = 0;
+
+    async function triggerWatchScan(forceResim) {
+      const token = ++liveRequest;
+      stopLiveMovie();
+      updateLiveDCF();
+      const btn = document.getElementById('btn-watch-run');
+      const strip = document.getElementById('lv-log-strip');
+      btn.disabled = true;
+      const imp = document.getElementById('lv-imp').value;
+      const sev = document.getElementById('lv-sev').value;
+      strip.textContent = forceResim
+        ? 'Running fresh GPU MRzero simulation + Pipe-Menon gridding on CUDA...'
+        : 'Loading scan (or simulating on CUDA if not cached yet)...';
+
+      try {
+        const payload = {
+          design: document.getElementById('lv-design').value,
+          imperfection: imp,
+          noise: document.getElementById('lv-noise').value,
+          dcf: document.getElementById('lv-dcf').value,
+          smoothing: document.getElementById('lv-smooth').value,
+          peak_hz: imp === 'b0' ? +sev : 0,
+          grad_level: imp === 'gradients' ? sev : 'none',
+          motion_amp: imp === 'motion' ? +sev : 0,
+          force_resim: forceResim
+        };
+        const res = await fetch('/api/watch_scan', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (data.error) throw new Error(data.error);
+
+        if (liveRequest !== token) return;
+        state.liveData = data;
+        state.liveFrameIdx = 0;
+        strip.textContent = [data.design, data.imperfection, sev, data.noise, data.dcf, data.smoothing,
+          data.from_cache ? 'Cached scan' : data.device.toUpperCase() + ' · ' + data.elapsed_s + ' s'
+        ].filter(Boolean).join('  /  ');
+        document.getElementById('lv-log').textContent = data.pipeline_log.join('\n');
+
+        document.getElementById('lv-scan-meta').textContent =
+          `${data.n_samples.toLocaleString()} samples | TE ${data.TE_ms}ms | Scan ${data.scan_s}s`;
+
+        const slider = document.getElementById('lv-frame-slider');
+        slider.max = Math.max(0, data.frames.length - 1);
+
+        // Render Comparison Cards
+        const compGrid = document.getElementById('lv-comparisons');
+        compGrid.innerHTML = '';
+        data.comparisons.forEach(c => {
+          const card = document.createElement('div');
+          card.className = 'img-card';
+          const m = c.metrics;
+          const mTxt = m
+            ? `<div class="mono" style="font-size:11.5px;color:var(--c1)">NRMSE: <strong>${m.nrmse_own_pct}%</strong> (comm ${m.nrmse_common_pct}%)<br>SSIM: ${m.ssim_own} | PSNR: ${m.psnr_own_db} dB</div>`
+            : `<div class="mono muted" style="font-size:11.5px">Reference / Map</div>`;
+          card.innerHTML = `<div style="font-weight:600;text-align:center">${c.label}</div><img src="${c.img}" alt="${c.label}" />${mTxt}`;
+          attachZoom(card.querySelector('img'));
+          compGrid.appendChild(card);
+        });
+
+        await ensureSeqLoaded(data.seq_file);
+        if (liveRequest === token && state.activeTab === 'live') startLiveMovie();
+      } catch (err) {
+        if (liveRequest !== token) return;
+        strip.textContent = 'Error: ' + err.message;
+      } finally {
+        if (liveRequest === token) btn.disabled = false;
+      }
+    }
+
+    document.getElementById('btn-watch-run').onclick = () => triggerWatchScan(false);
+    document.getElementById('btn-watch-resim').onclick = () => triggerWatchScan(true);
+
+    function startLiveMovie(resume = false) {
+      stopLiveMovie();
+      if (!state.liveData) return;
+      if (!resume || state.liveFrameIdx >= state.liveData.frames.length - 1) state.liveFrameIdx = 0;
+      state.livePlaying = true;
+      document.getElementById('btn-lv-playpause').innerHTML = '&#9632; Pause';
+      renderLiveFrame();
+      const stepMs = +document.getElementById('lv-fps').value || 110;
+      state.liveTimer = setInterval(() => {
+        if (state.liveFrameIdx < state.liveData.frames.length - 1) {
+          state.liveFrameIdx++;
+          renderLiveFrame();
+        } else {
+          stopLiveMovie();
+        }
+      }, stepMs);
+    }
+
+    function stopLiveMovie() {
+      if (state.liveTimer) clearInterval(state.liveTimer);
+      state.liveTimer = null;
+      state.livePlaying = false;
+      document.getElementById('btn-lv-playpause').textContent =
+        state.liveData && state.liveFrameIdx < state.liveData.frames.length - 1 ? '▶ Resume' : '▶ Replay';
+    }
+
+    document.getElementById('btn-lv-playpause').onclick = () => {
+      if (state.livePlaying) stopLiveMovie();
+      else startLiveMovie(true);
+    };
+
+    document.getElementById('lv-fps').onchange = () => { if (state.livePlaying) startLiveMovie(true); };
+    document.getElementById('lv-frame-slider').oninput = e => {
+      state.liveFrameIdx = +e.target.value;
+      renderLiveFrame();
+      stopLiveMovie();
+    };
+
+    document.getElementById('btn-inspect-seq').onclick = () => {
+      if (state.liveData) {
+        state.activeSeqName = state.liveData.seq_file;
+        state.sqTR = 150 + state.liveData.frames[state.liveFrameIdx].shots_done;
+      }
+      switchTab('seq');
+    };
+
+    function renderLiveFrame() {
+      const d = state.liveData;
+      if (!d || !d.frames.length) return;
+      const f = d.frames[Math.min(d.frames.length - 1, state.liveFrameIdx)];
+      document.getElementById('lv-frame-slider').value = state.liveFrameIdx;
+      document.getElementById('lv-prog-img').src = f.img;
+      attachZoom(document.getElementById('lv-prog-img'));
+      document.getElementById('lv-shot-badge').textContent = `TR ${f.shots_done} / ${f.total_shots}`;
+      document.getElementById('lv-live-nrmse').textContent = `NRMSE: ${f.nrmse_own_pct}%`;
+
+      // Draw progressive 2D k-space filling
+      const kCan = document.getElementById('lv-kspace-canvas');
+      const { ctx, w, h } = hiDPI(kCan, 300);
+      ctx.clearRect(0, 0, w, h);
+      const pad = 22;
+      const sz = Math.min(w, h) - pad * 2;
+      const cx = w / 2, cy = h / 2;
+      const kLim = 72;
+      const px = kx => cx + (kx / kLim) * (sz / 2);
+      const py = ky => cy - (ky / kLim) * (sz / 2);
+      const r64 = (64 / kLim) * (sz / 2);
+
+      ctx.strokeStyle = '#263554';
+      ctx.strokeRect(cx - r64, cy - r64, r64 * 2, r64 * 2);
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath(); ctx.arc(cx, cy, r64, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Unacquired ghost
+      ctx.strokeStyle = 'rgba(148,163,184,0.12)';
+      ctx.lineWidth = 1;
+      for (let s = f.shots_done; s < d.planned_shots.length; s++) {
+        const pts = d.planned_shots[s];
+        ctx.beginPath();
+        pts.forEach((p, idx) => idx === 0 ? ctx.moveTo(px(p[0]), py(p[1])) : ctx.lineTo(px(p[0]), py(p[1])));
+        ctx.stroke();
+      }
+
+      // Acquired planned vs actual
+      const hasDeviation = d.imperfection === 'gradients' || d.imperfection === 'motion';
+      for (let s = 0; s < f.shots_done; s++) {
+        const isCurrent = s === f.shots_done - 1;
+        if (hasDeviation) {
+          const pPts = d.planned_shots[s];
+          ctx.strokeStyle = 'rgba(56,189,248,0.28)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          pPts.forEach((p, idx) => idx === 0 ? ctx.moveTo(px(p[0]), py(p[1])) : ctx.lineTo(px(p[0]), py(p[1])));
+          ctx.stroke();
+        }
+        const aPts = d.actual_shots[s];
+        ctx.strokeStyle = isCurrent ? '#fbbf24' : (hasDeviation ? '#f87171' : '#38bdf8');
+        ctx.lineWidth = isCurrent ? 2.4 : 1.35;
+        ctx.beginPath();
+        aPts.forEach((p, idx) => idx === 0 ? ctx.moveTo(px(p[0]), py(p[1])) : ctx.lineTo(px(p[0]), py(p[1])));
+        ctx.stroke();
+      }
+
+      // Aux canvas: if motion, draw motion tracking curve up to current shot; else draw current TR pulse waveform!
+      const auxCan = document.getElementById('lv-aux-canvas');
+      const aux = hiDPI(auxCan, 300);
+      aux.ctx.clearRect(0, 0, aux.w, aux.h);
+
+      if (d.imperfection === 'motion' && d.extra_info?.motion_curve) {
+        document.getElementById('lv-aux-title').textContent = 'Motion vs. navigator';
+        drawMotionAux(aux.ctx, aux.w, aux.h, d.extra_info.motion_curve, f.shots_done);
+        document.getElementById('lv-extra-caption').textContent = 'Solid: True Head Pose | Dots: Orbital Navigator Estimate per TR';
+      } else {
+        document.getElementById('lv-aux-title').textContent = `Pulse · TR ${150 + f.shots_done}`;
+        const seqObj = state.seqs[d.seq_file];
+        if (seqObj) {
+          const trIdx0 = Math.min(seqObj.trs.length - 1, seqObj.firstImgTR - 1 + f.shots_done - 1);
+          drawMiniPulse(aux.ctx, aux.w, aux.h, seqObj, trIdx0);
+        }
+        document.getElementById('lv-extra-caption').textContent = d.extra_info?.true_system
+          ? `True HW: ${d.extra_info.true_system}`
+          : `${d.seq_file} | 150 dummy TRs + ${d.n_shots} imaging TRs`;
+      }
+    }
+
+    function drawMotionAux(ctx, w, h, mc, shotsDone) {
+      const n = mc.rot_true_deg.length;
+      const padL = 42, padR = 14, padT = 20, padB = 26;
+      const pw = w - padL - padR, ph = h - padT - padB;
+      let mx = 1;
+      [...mc.rot_true_deg, ...mc.dx_true_mm, ...mc.dy_true_mm].forEach(v => { if (Math.abs(v) > mx) mx = Math.abs(v); });
+      mx *= 1.15;
+      const xOf = i => padL + (i / Math.max(1, n - 1)) * pw;
+      const yOf = v => padT + ph / 2 - (v / mx) * (ph / 2);
+
+      ctx.strokeStyle = '#263554';
+      ctx.beginPath(); ctx.moveTo(padL, yOf(0)); ctx.lineTo(w - padR, yOf(0)); ctx.stroke();
+
+      const series = [
+        { t: mc.rot_true_deg, e: mc.rot_nav_deg, col: '#fbbf24', lbl: 'Rot (deg)' },
+        { t: mc.dx_true_mm, e: mc.dx_nav_mm, col: '#38bdf8', lbl: 'dx (mm)' },
+        { t: mc.dy_true_mm, e: mc.dy_nav_mm, col: '#34d399', lbl: 'dy (mm)' }
+      ];
+      series.forEach((s, idx) => {
+        ctx.strokeStyle = s.col;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        s.t.forEach((v, i) => i === 0 ? ctx.moveTo(xOf(i), yOf(v)) : ctx.lineTo(xOf(i), yOf(v)));
+        ctx.stroke();
+
+        ctx.fillStyle = s.col;
+        for (let i = 0; i < Math.min(n, shotsDone); i += Math.max(1, Math.floor(n / 45))) {
+          ctx.beginPath(); ctx.arc(xOf(i), yOf(s.e[i]), 2.4, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.font = '11px ui-monospace, monospace';
+        ctx.fillText(s.lbl, padL + idx * 82, 14);
+      });
+
+      const cx = xOf(Math.min(n - 1, shotsDone - 1));
+      ctx.strokeStyle = '#f87171';
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath(); ctx.moveTo(cx, padT); ctx.lineTo(cx, h - padB); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // -------------------- TAB 3: PHANTOM & DUMMY TR PHYSICS --------------------
+    function renderPhantomTab() {
+      const p = state.phantom;
+      if (!p) return;
+      document.getElementById('ph-meta').textContent =
+        `Sim Grid: ${p.sim_grid} (${p.n_spins.toLocaleString()} active spins) -> Recon Grid: ${p.recon_grid} | FOV ${p.fov_mm} mm | Spoiled GRE: TR ${p.TR_ms} ms, Flip ${p.flip_deg} deg, ${p.n_dummy} Dummy Pulses`;
+
+      const cards = [
+        ['Proton Density (PD)', p.maps.pd],
+        ['T1 Relaxation Map (0..3.8 s)', p.maps.t1],
+        ['T2 Relaxation Map (0..0.35 s)', p.maps.t2],
+        ['MRzero Truth (Square k-Space)', p.maps.mrzero_square],
+        ['MRzero Truth (Disk k-Space)', p.maps.mrzero_disk],
+        ['True B0 Field Map (±200 Hz)', p.maps.b0_200]
+      ];
+      const grid = document.getElementById('ph-maps-grid');
+      grid.innerHTML = '';
+      cards.forEach(([lbl, src]) => {
+        const div = document.createElement('div');
+        div.className = 'img-card';
+        div.innerHTML = `<div style="font-weight:600;text-align:center">${lbl}</div><img src="${src}" alt="${lbl}" />`;
+        attachZoom(div.querySelector('img'));
+        grid.appendChild(div);
+      });
+
+      // Draw steady-state dummy curve
+      const can = document.getElementById('ph-dummy-canvas');
+      const { ctx, w, h } = hiDPI(can, 300);
+      ctx.clearRect(0, 0, w, h);
+      const ss = p.steady_state;
+      const nTot = ss.n_dummy + ss.n_imaging;
+      const padL = 46, padR = 16, padT = 24, padB = 28;
+      const pw = w - padL - padR, ph = h - padT - padB;
+      const xOf = i => padL + (i / (nTot - 1)) * pw;
+      const yOf = v => padT + ph - (v / 0.28) * ph;
+
+      // Shade Dummy zone
+      const xImg = xOf(ss.n_dummy);
+      ctx.fillStyle = 'rgba(245,158,11,0.09)';
+      ctx.fillRect(padL, padT, xImg - padL, ph);
+      ctx.strokeStyle = '#f59e0b';
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath(); ctx.moveTo(xImg, padT); ctx.lineTo(xImg, padT + ph); ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = '11px ui-monospace, monospace';
+      ctx.fillText('150 Dummy TRs (ADC OFF)', padL + 8, padT + 14);
+      ctx.fillStyle = '#34d399';
+      ctx.fillText('Imaging TRs (ADC ON)', xImg + 8, padT + 14);
+
+      const cols = ['#38bdf8', '#34d399', '#a78bfa'];
+      ss.curves.forEach((c, idx) => {
+        ctx.strokeStyle = cols[idx];
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        c.mxy.forEach((v, i) => i === 0 ? ctx.moveTo(xOf(i), yOf(v)) : ctx.lineTo(xOf(i), yOf(v)));
+        ctx.stroke();
+
+        ctx.fillStyle = cols[idx];
+        ctx.fillText(c.name, padL + 10, padT + 34 + idx * 16);
+      });
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText('TR #1', padL, h - 8);
+      ctx.fillText(`TR #${ss.n_dummy + 1}`, xImg - 18, h - 8);
+      ctx.fillText(`TR #${nTot}`, w - padR - 48, h - 8);
+    }
+
+    // -------------------- PULSEQ (.SEQ) PARSER & VIEWER (TAB 4 + AUX) --------------------
+    function decompressShape(ns, pack) {
+      if (pack.length === ns) return Float32Array.from(pack);
+      const out = new Float32Array(ns);
+      let cp = 0, cu = 0;
+      while (cp < pack.length && cu < ns) {
+        let mk = -1;
+        for (let i = cp; i < pack.length - 1; i++) {
+          if (pack[i + 1] === pack[i]) { mk = i; break; }
+        }
+        if (mk === -1) {
+          while (cp < pack.length && cu < ns) out[cu++] = pack[cp++];
+          break;
+        }
+        const cl = mk - cp;
+        for (let k = 0; k < cl && cu < ns; k++) out[cu++] = pack[cp++];
+        const v = pack[cp];
+        const rep = Math.round((pack[cp + 2] || 0) + 2);
+        for (let k = 0; k < rep && cu < ns; k++) out[cu++] = v;
+        cp += 3;
+      }
+      for (let i = 1; i < ns; i++) out[i] += out[i - 1];
+      return out;
+    }
+
+    function parseSeqText(name, text) {
+      const defs = {}, blocks = [], rf = {}, grads = {}, traps = {}, adcs = {}, shapes = {};
+      const lines = text.split(/\r?\n/);
+      let sec = null, i = 0;
+      while (i < lines.length) {
+        const l = lines[i++].trim();
+        if (!l || l.startsWith('#')) continue;
+        if (l.startsWith('[') && l.endsWith(']')) { sec = l.slice(1, -1).toUpperCase(); continue; }
+        const p = l.split(/\s+/);
+        if (sec === 'DEFINITIONS') defs[p[0]] = p.slice(1);
+        else if (sec === 'BLOCKS' && p.length >= 7) blocks.push(p.slice(1, 7).map(Number));
+        else if (sec === 'RF') rf[p[0]] = p.length >= 12 ? [+p[1], +p[2], +p[3], +p[4], +p[5], +p[6], +p[10]] : [+p[1], +p[2], +p[3], +p[4], 100, +p[5], +p[7]];
+        else if (sec === 'TRAP') traps[p[0]] = [+p[1], +p[2], +p[3], +p[4], +(p[5] || 0)];
+        else if (sec === 'GRADIENTS') grads[p[0]] = p.length >= 7 ? [+p[1], +p[4], +p[5], +p[6]] : [+p[1], +p[2], +p[3], +(p[4] || 0)];
+        else if (sec === 'ADC') adcs[p[0]] = [+p[1], +p[2], +p[3]];
+        else if (sec === 'SHAPES' && p[0].toLowerCase() === 'shape_id') {
+          const sid = p[1];
+          let ns = 0;
+          while (i < lines.length) {
+            const nl = lines[i++].trim();
+            if (!nl || nl.startsWith('#')) continue;
+            const np = nl.split(/\s+/);
+            if (np[0].startsWith('num_')) { ns = +np[1]; break; }
+          }
+          const vals = [];
+          while (i < lines.length) {
+            const vl = lines[i].trim();
+            if (!vl || vl.startsWith('shape_id') || vl.startsWith('[')) break;
+            if (!vl.startsWith('#')) vals.push(+vl);
+            i++;
+          }
+          shapes[sid] = decompressShape(ns || vals.length, vals);
+        }
+      }
+      const bR = +(defs.BlockDurationRaster?.[0] || 1e-5);
+      const gR = +(defs.GradientRasterTime?.[0] || 1e-5);
+      const rfR = +(defs.RadiofrequencyRasterTime?.[0] || 1e-6);
+      const fov = +(defs.FOV?.[0] || 0.22);
+      const trs = [];
+      let cs = 0;
+      for (let b = 0; b < blocks.length; b++) {
+        if (b > 0 && blocks[b][1] > 0) { trs.push({ s: cs, e: b - 1 }); cs = b; }
+      }
+      if (blocks.length) trs.push({ s: cs, e: blocks.length - 1 });
+      let nImg = 0, nDum = 0;
+      trs.forEach((t, idx) => {
+        t.index = idx + 1;
+        t.hasAdc = false;
+        let dur = 0, act = 0;
+        for (let b = t.s; b <= t.e; b++) {
+          const bd = blocks[b][0] * bR;
+          dur += bd;
+          if (blocks[b][5] > 0) t.hasAdc = true;
+          if (blocks[b][1] || blocks[b][2] || blocks[b][3] || blocks[b][4] || blocks[b][5]) act = dur;
+        }
+        t.dur = dur; t.activeDur = Math.max(0.0005, act);
+        if (t.hasAdc) t.imgIdx = ++nImg; else t.dumIdx = ++nDum;
+      });
+      return { name, defs, blocks, rf, grads, traps, adcs, shapes, bR, gR, rfR, fov, dk: 1 / fov, trs, nImg, nDum, firstImgTR: trs.find(t => t.hasAdc)?.index || 1 };
+    }
+
+    async function ensureSeqLoaded(seqName) {
+      if (state.seqs[seqName]) return state.seqs[seqName];
+      const r = await fetch(`/api/seq/${encodeURIComponent(seqName)}`);
+      const d = await r.json();
+      if (d.text) state.seqs[seqName] = parseSeqText(seqName, d.text);
+      return state.seqs[seqName];
+    }
+
+    function evalGrad(seq, gid, nB, dt) {
+      const out = new Float32Array(nB);
+      if (!gid) return out;
+      const k = String(gid);
+      if (seq.traps[k]) {
+        const [amp, rU, fU, dU, delU] = seq.traps[k];
+        const t0 = delU * 1e-6, t1 = t0 + rU * 1e-6, t2 = t1 + fU * 1e-6, t3 = t2 + dU * 1e-6;
+        for (let i = 0; i < nB; i++) {
+          const t = (i + 0.5) * dt;
+          if (t <= t0 || t >= t3) out[i] = 0;
+          else if (t < t1) out[i] = amp * ((t - t0) / Math.max(1e-9, rU * 1e-6));
+          else if (t <= t2) out[i] = amp;
+          else out[i] = amp * (1 - (t - t2) / Math.max(1e-9, dU * 1e-6));
+        }
+      } else if (seq.grads[k]) {
+        const [amp, aSid, tSid, delU] = seq.grads[k];
+        const sh = seq.shapes[String(aSid)];
+        const ds = Math.round((delU * 1e-6) / dt);
+        if (sh) for (let i = 0; i < sh.length && i + ds < nB; i++) out[i + ds] = amp * sh[i];
+      }
+      return out;
+    }
+
+    function sampleSeqTR(seq, tr) {
+      const dt = seq.gR;
+      const nT = Math.max(1, Math.round(tr.dur / dt));
+      const rfM = new Float32Array(nT), gx = new Float32Array(nT), gy = new Float32Array(nT), gz = new Float32Array(nT);
+      const adc = new Uint8Array(nT), kx = new Float32Array(nT), ky = new Float32Array(nT);
+      let off = 0, rfCenter = 0, adcCnt = 0;
+      for (let b = tr.s; b <= tr.e; b++) {
+        const [dU, rId, xId, yId, zId, aId] = seq.blocks[b];
+        const nB = Math.max(1, Math.round((dU * seq.bR) / dt));
+        if (rId && seq.rf[String(rId)]) {
+          const [amp, mSid, pSid, tSid, cUs, delUs] = seq.rf[String(rId)];
+          const tSh = seq.shapes[String(tSid)];
+          const durS = tSh ? (tSh[tSh.length - 1] - tSh[0]) * seq.rfR : 200e-6;
+          const s0 = delUs * 1e-6, s1 = s0 + durS;
+          rfCenter = off + Math.round(((delUs + cUs) * 1e-6) / dt);
+          for (let i = 0; i < nB && off + i < nT; i++) {
+            const tl = (i + 0.5) * dt;
+            if (tl >= s0 && tl <= s1) rfM[off + i] = amp;
+          }
+        }
+        gx.set(evalGrad(seq, xId, nB, dt), off);
+        gy.set(evalGrad(seq, yId, nB, dt), off);
+        gz.set(evalGrad(seq, zId, nB, dt), off);
+        if (aId && seq.adcs[String(aId)]) {
+          adcCnt++;
+          const [numS, dwNs, delUs] = seq.adcs[String(aId)];
+          const s0 = delUs * 1e-6, s1 = s0 + numS * dwNs * 1e-9;
+          for (let i = 0; i < nB && off + i < nT; i++) {
+            const tl = (i + 0.5) * dt;
+            if (tl >= s0 && tl <= s1) adc[off + i] = adcCnt > 1 ? 2 : 1;
+          }
+        }
+        off += nB;
+      }
+      let ax = 0, ay = 0;
+      for (let i = rfCenter; i < nT; i++) {
+        ax += gx[i] * dt; ay += gy[i] * dt;
+        kx[i] = ax; ky[i] = ay;
+      }
+      return { dt, nT, durMs: tr.dur * 1e3, actMs: tr.activeDur * 1e3, rfM, gx, gy, gz, adc, kx, ky };
+    }
+
+    function drawMiniPulse(ctx, w, h, seq, trIdx0) {
+      const s = sampleSeqTR(seq, seq.trs[trIdx0]);
+      const maxMs = Math.min(s.durMs, s.actMs * 1.08);
+      const nShow = Math.min(s.nT, Math.ceil((maxMs * 1e-3) / s.dt));
+      const lanes = [
+        { lbl: 'RF', arr: s.rfM, sc: 240, col: '#a78bfa', uni: true },
+        { lbl: 'Gx', arr: s.gx, sc: 40 * HZ_PER_MTM, col: '#38bdf8', uni: false },
+        { lbl: 'Gy', arr: s.gy, sc: 40 * HZ_PER_MTM, col: '#34d399', uni: false },
+        { lbl: 'ADC', arr: s.adc, sc: 2.2, col: '#f87171', uni: true }
+      ];
+      const padL = 38, padR = 10, rH = (h - 24) / lanes.length;
+      lanes.forEach((ln, idx) => {
+        const y0 = 8 + idx * rH, y1 = y0 + rH - 6;
+        const ym = ln.uni ? y1 - 2 : (y0 + y1) / 2;
+        const amp = ln.uni ? (y1 - y0 - 6) : (y1 - y0 - 4) / 2;
+        ctx.strokeStyle = '#1e293b';
+        ctx.beginPath(); ctx.moveTo(padL, ym); ctx.lineTo(w - padR, ym); ctx.stroke();
+        ctx.fillStyle = ln.col;
+        ctx.font = '600 11px monospace';
+        ctx.fillText(ln.lbl, 6, (y0 + y1) / 2 + 4);
+        ctx.strokeStyle = ln.col;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        for (let i = 0; i < nShow; i++) {
+          const x = padL + (i / nShow) * (w - padL - padR);
+          const v = ln.id === 'adc' ? (ln.arr[i] ? 1 : 0) : ln.arr[i] / ln.sc;
+          const y = ym - Math.max(-1.1, Math.min(1.1, v)) * amp;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      });
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '11px monospace';
+      ctx.fillText(`0 .. ${maxMs.toFixed(2)} ms`, w - 95, h - 5);
+    }
+
+    function renderSeqTab() {
+      const seq = state.seqs[state.activeSeqName];
+      if (!seq) return;
+      const btnBox = document.getElementById('seq-file-btns');
+      btnBox.innerHTML = '';
+      const names = Array.from(new Set([...(state.status?.seqs || []), ...Object.keys(state.seqs)]));
+      names.forEach(fn => {
+        const b = document.createElement('button');
+        b.className = 'btn' + (fn === state.activeSeqName ? ' active' : '');
+        b.textContent = fn;
+        b.onclick = async () => {
+          state.activeSeqName = fn;
+          await ensureSeqLoaded(fn);
+          state.sqTR = state.seqs[fn].firstImgTR;
+          renderSeqTab();
+        };
+        btnBox.appendChild(b);
+      });
+
+      state.sqTR = Math.max(1, Math.min(seq.trs.length, state.sqTR));
+      document.getElementById('sq-tr-slider').max = seq.trs.length;
+      document.getElementById('sq-tr-slider').value = state.sqTR;
+      document.getElementById('sq-tr-num').value = state.sqTR;
+      const curTR = seq.trs[state.sqTR - 1];
+      document.getElementById('sq-tr-badge').textContent = curTR.hasAdc
+        ? `Imaging #${curTR.imgIdx} / ${seq.nImg}`
+        : `Dummy #${curTR.dumIdx} (no ADC)`;
+      document.getElementById('sq-meta-line').textContent =
+        `${seq.trs.length} TRs (${seq.nDum} dummy + ${seq.nImg} imaging) | FOV ${(seq.fov * 1e3).toFixed(0)} mm`;
+
+      drawFullSeqCanvases(seq);
+    }
+
+    function drawFullSeqCanvases(seq) {
+      const tr0 = seq.trs[state.sqTR - 1];
+      const prim = sampleSeqTR(seq, tr0);
+      const isOverlay = state.sqSpan === 'overlay';
+      let overlays = [prim];
+      if (isOverlay) {
+        const imgs = seq.trs.filter(t => t.hasAdc);
+        const cnt = Math.min(14, imgs.length);
+        overlays = [];
+        for (let i = 0; i < cnt; i++) overlays.push(sampleSeqTR(seq, imgs[Math.floor((i * (imgs.length - 1)) / Math.max(1, cnt - 1))]));
+      }
+
+      const maxMs = state.sqTrim ? Math.min(prim.durMs, prim.actMs * 1.08) : prim.durMs;
+      const nShow = Math.min(prim.nT, Math.ceil((maxMs * 1e-3) / prim.dt));
+      const nPlay = Math.max(1, Math.floor(nShow * state.sqPlay));
+
+      const wCan = document.getElementById('sq-wave-canvas');
+      const { ctx, w, h } = hiDPI(wCan, 390);
+      ctx.clearRect(0, 0, w, h);
+
+      const lanes = [
+        { id: 'rfM', lbl: 'RF |B1|', sc: 230, col: '#a78bfa', uni: true },
+        { id: 'gx', lbl: 'Gx (mT/m)', sc: 40 * HZ_PER_MTM, col: '#38bdf8', uni: false },
+        { id: 'gy', lbl: 'Gy (mT/m)', sc: 40 * HZ_PER_MTM, col: '#34d399', uni: false },
+        { id: 'gz', lbl: 'Gz (mT/m)', sc: 42 * HZ_PER_MTM, col: '#fbbf24', uni: false },
+        { id: 'adc', lbl: 'ADC Gate', sc: 2.2, col: '#f87171', uni: true }
+      ];
+      const padL = 74, padR = 16, padB = 24;
+      const rH = (h - 12 - padB) / lanes.length;
+      const xOf = i => padL + (i / nShow) * (w - padL - padR);
+
+      lanes.forEach((ln, idx) => {
+        const y0 = 8 + idx * rH, y1 = y0 + rH - 6;
+        const ym = ln.uni ? y1 - 4 : (y0 + y1) / 2;
+        const amp = ln.uni ? (y1 - y0 - 10) : (y1 - y0 - 6) / 2;
+        ctx.strokeStyle = '#1e293b';
+        ctx.beginPath(); ctx.moveTo(padL, ym); ctx.lineTo(w - padR, ym); ctx.stroke();
+        ctx.fillStyle = ln.col;
+        ctx.font = '600 12px sans-serif';
+        ctx.fillText(ln.lbl, 8, (y0 + y1) / 2 + 4);
+
+        if (isOverlay && (ln.id === 'gx' || ln.id === 'gy')) {
+          overlays.forEach((ov, oIdx) => {
+            ctx.strokeStyle = ln.col;
+            ctx.globalAlpha = 0.2 + 0.4 * (oIdx / overlays.length);
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            for (let i = 0; i < Math.min(ov.nT, nPlay); i++) {
+              const y = ym - (ov[ln.id][i] / ln.sc) * amp;
+              if (i === 0) ctx.moveTo(xOf(i), y); else ctx.lineTo(xOf(i), y);
+            }
+            ctx.stroke();
+          });
+          ctx.globalAlpha = 1;
+        }
+
+        ctx.strokeStyle = ln.col;
+        ctx.lineWidth = 1.9;
+        ctx.beginPath();
+        for (let i = 0; i < nPlay; i++) {
+          const raw = ln.id === 'adc' ? (prim.adc[i] ? 1.8 : 0) : prim[ln.id][i];
+          const y = ym - Math.max(-1.1, Math.min(1.1, raw / ln.sc)) * amp;
+          if (i === 0) ctx.moveTo(xOf(i), y); else ctx.lineTo(xOf(i), y);
+        }
+        ctx.stroke();
+      });
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '11.5px monospace';
+      for (let k = 0; k <= 5; k++) {
+        const ms = (maxMs * k) / 5;
+        ctx.fillText(ms.toFixed(2) + 'ms', padL + ((w - padL - padR) * k) / 5 - 14, h - 6);
+      }
+
+      // 2D k-space
+      const kCan = document.getElementById('sq-k-canvas');
+      const kc = hiDPI(kCan, 330);
+      kc.ctx.clearRect(0, 0, kc.w, kc.h);
+      const sz = Math.min(kc.w, kc.h) - 44;
+      const cx = kc.w / 2, cy = kc.h / 2, kLim = 74;
+      const px = v => cx + (v / kLim) * (sz / 2);
+      const py = v => cy - (v / kLim) * (sz / 2);
+      const r64 = (64 / kLim) * (sz / 2);
+
+      kc.ctx.strokeStyle = '#263554';
+      kc.ctx.strokeRect(cx - r64, cy - r64, r64 * 2, r64 * 2);
+      kc.ctx.setLineDash([3, 3]);
+      kc.ctx.beginPath(); kc.ctx.arc(cx, cy, r64, 0, Math.PI * 2); kc.ctx.stroke();
+      kc.ctx.setLineDash([]);
+
+      if (isOverlay) {
+        overlays.forEach((ov, oIdx) => {
+          kc.ctx.strokeStyle = 'rgba(56,189,248,0.45)';
+          kc.ctx.lineWidth = 1.3;
+          kc.ctx.beginPath();
+          for (let i = 0; i < Math.min(ov.nT, nPlay); i += 2) {
+            const x = px(ov.kx[i] / seq.dk), y = py(ov.ky[i] / seq.dk);
+            if (i === 0) kc.ctx.moveTo(x, y); else kc.ctx.lineTo(x, y);
+          }
+          kc.ctx.stroke();
+        });
+      }
+
+      kc.ctx.strokeStyle = '#64748b';
+      kc.ctx.setLineDash([3, 3]);
+      kc.ctx.beginPath();
+      for (let i = 0; i < nPlay; i++) {
+        const x = px(prim.kx[i] / seq.dk), y = py(prim.ky[i] / seq.dk);
+        if (i === 0) kc.ctx.moveTo(x, y); else kc.ctx.lineTo(x, y);
+      }
+      kc.ctx.stroke();
+      kc.ctx.setLineDash([]);
+
+      kc.ctx.strokeStyle = '#38bdf8';
+      kc.ctx.lineWidth = 2.4;
+      kc.ctx.beginPath();
+      let seg = false;
+      for (let i = 0; i < nPlay; i++) {
+        if (prim.adc[i]) {
+          const x = px(prim.kx[i] / seq.dk), y = py(prim.ky[i] / seq.dk);
+          if (!seg) { kc.ctx.moveTo(x, y); seg = true; } else kc.ctx.lineTo(x, y);
+        } else seg = false;
+      }
+      kc.ctx.stroke();
+
+      const hi = Math.max(0, nPlay - 1);
+      kc.ctx.fillStyle = '#f87171';
+      kc.ctx.beginPath(); kc.ctx.arc(px(prim.kx[hi] / seq.dk), py(prim.ky[hi] / seq.dk), 4.5, 0, Math.PI * 2); kc.ctx.fill();
+      document.getElementById('sq-k-coord').textContent =
+        `k = (${(prim.kx[hi] / seq.dk).toFixed(1)}, ${(prim.ky[hi] / seq.dk).toFixed(1)}) dk`;
+    }
+
+    document.getElementById('sq-prev').onclick = () => { state.sqTR--; renderSeqTab(); };
+    document.getElementById('sq-next').onclick = () => { state.sqTR++; renderSeqTab(); };
+    document.getElementById('sq-tr-slider').oninput = e => { state.sqTR = +e.target.value; renderSeqTab(); };
+    document.getElementById('sq-tr-num').onchange = e => { state.sqTR = +e.target.value; renderSeqTab(); };
+    document.getElementById('sq-span').onchange = e => { state.sqSpan = e.target.value; renderSeqTab(); };
+    document.getElementById('sq-trim').onchange = e => { state.sqTrim = e.target.checked; renderSeqTab(); };
+    document.querySelectorAll('.sq-jump').forEach(b => {
+      b.onclick = () => {
+        const seq = state.seqs[state.activeSeqName];
+        if (!seq) return;
+        if (b.dataset.j === 'dummy') state.sqTR = 1;
+        else if (b.dataset.j === 'img1') state.sqTR = seq.firstImgTR;
+        else state.sqTR = seq.firstImgTR + Math.floor(seq.nImg / 2);
+        renderSeqTab();
+      };
+    });
+
+    document.getElementById('btn-sq-anim').onclick = () => {
+      const seq = state.seqs[state.activeSeqName];
+      if (!seq || state.sqAnim) return;
+      state.sqAnim = true;
+      state.sqPlay = 0;
+      let last = 0;
+      const tick = ts => {
+        if (!last) last = ts;
+        state.sqPlay += ((ts - last) / 1000) * 0.55;
+        last = ts;
+        if (state.sqPlay >= 1) { state.sqPlay = 1; state.sqAnim = false; }
+        drawFullSeqCanvases(seq);
+        if (state.sqAnim) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    };
+
+    document.getElementById('seq-upload').onchange = async e => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const txt = await f.text();
+      state.seqs[f.name] = parseSeqText(f.name, txt);
+      state.activeSeqName = f.name;
+      state.sqTR = state.seqs[f.name].firstImgTR;
+      renderSeqTab();
+    };
+
+    // -------------------- TAB 5: CUSTOM PULSE DRAWER & CUDA BRAIN SCAN --------------------
+    function setSketchTarget(t) {
+      state.sketch.target = t;
+      document.querySelectorAll('#sk-target-btns .btn').forEach(b =>
+        b.classList.toggle('active', b.dataset.skt === t)
+      );
+      drawSketchTab();
+    }
+
+    function setSketchTool(tool) {
+      state.sketch.tool = tool;
+      document.getElementById('sk-tool-free').classList.toggle('active', tool === 'free');
+      document.getElementById('sk-tool-line').classList.toggle('active', tool === 'line');
+    }
+
+    function markCustomPreset() {
+      document.getElementById('sk-preset').value = 'custom';
+    }
+
+    function resampleFloatArray(oldArr, newLen) {
+      if (oldArr.length === newLen) return oldArr;
+      const out = new Float32Array(newLen);
+      for (let i = 0; i < newLen; i++) {
+        const pos = (i / Math.max(1, newLen - 1)) * Math.max(0, oldArr.length - 1);
+        const i0 = Math.floor(pos), i1 = Math.min(oldArr.length - 1, i0 + 1);
+        out[i] = oldArr[i0] + (pos - i0) * (oldArr[i1] - oldArr[i0]);
+      }
+      return out;
+    }
+
+    function loadSketchPreset(kind) {
+      const sk = state.sketch;
+      const durMs = Math.max(0.5, +document.getElementById('sk-dur').value || 3.6);
+      const N = Math.max(60, Math.round((durMs * 1e-3) / 10e-6));
+
+      if (kind === 'custom') {
+        sk.kx = resampleFloatArray(sk.kx, N);
+        sk.ky = resampleFloatArray(sk.ky, N);
+        sk.gz = resampleFloatArray(sk.gz, N);
+        sk.gx = new Float32Array(N);
+        sk.gy = new Float32Array(N);
+        updateSketchGradsFromK();
+        drawSketchTab();
+        return;
+      }
+
+      sk.rf = new Float32Array(40);
+      for (let i = 10; i < 30; i++) sk.rf[i] = 1.0; // default 200us block pulse
+      sk.kx = new Float32Array(N);
+      sk.ky = new Float32Array(N);
+      sk.gx = new Float32Array(N);
+      sk.gy = new Float32Array(N);
+      sk.gz = new Float32Array(N);
+
+      if (kind !== 'clear') {
+        for (let i = 0; i < N; i++) {
+          const u = i / (N - 1);
+          const s = 0.5 - 0.5 * Math.cos(Math.PI * u);
+          if (kind === 'spiral') {
+            const th = 4.2 * 2 * Math.PI * Math.pow(u, 0.76);
+            sk.kx[i] = 62 * s * Math.cos(th);
+            sk.ky[i] = 62 * s * Math.sin(th);
+          } else if (kind === 'rosette') {
+            const env = Math.sin(Math.PI * u);
+            sk.kx[i] = 60 * env * Math.cos(4 * Math.PI * u) * Math.cos(2 * Math.PI * u);
+            sk.ky[i] = 60 * env * Math.cos(4 * Math.PI * u) * Math.sin(2 * Math.PI * u);
+          } else if (kind === 'radial') {
+            if (u < 0.18) {
+              const p = 0.5 - 0.5 * Math.cos(Math.PI * (u / 0.18));
+              sk.kx[i] = -64 * p; sk.ky[i] = 0;
+            } else {
+              sk.kx[i] = -64 + 128 * ((u - 0.18) / 0.82); sk.ky[i] = 0;
+            }
+          } else if (kind === 'cartesian') {
+            if (u < 0.2) {
+              const p = 0.5 - 0.5 * Math.cos(Math.PI * (u / 0.2));
+              sk.kx[i] = -64 * p; sk.ky[i] = 24 * p;
+            } else {
+              sk.kx[i] = -64 + 128 * ((u - 0.2) / 0.8); sk.ky[i] = 24;
+            }
+          }
+        }
+      }
+      updateSketchGradsFromK();
+      drawSketchTab();
+    }
+
+    function updateSketchGradsFromK() {
+      const sk = state.sketch;
+      const dt = 10e-6, dk = 1 / 0.22;
+      for (let i = 0; i < sk.kx.length; i++) {
+        const px = i === 0 ? 0 : sk.kx[i - 1];
+        const py = i === 0 ? 0 : sk.ky[i - 1];
+        sk.gx[i] = (((sk.kx[i] - px) * dk) / dt) / HZ_PER_MTM;
+        sk.gy[i] = (((sk.ky[i] - py) * dk) / dt) / HZ_PER_MTM;
+      }
+    }
+
+    function updateSketchKFromGrads() {
+      const sk = state.sketch;
+      const dt = 10e-6, dk = 1 / 0.22;
+      let ax = 0, ay = 0;
+      for (let i = 0; i < sk.gx.length; i++) {
+        ax += (sk.gx[i] * HZ_PER_MTM * dt) / dk;
+        ay += (sk.gy[i] * HZ_PER_MTM * dt) / dk;
+        sk.kx[i] = ax;
+        sk.ky[i] = ay;
+      }
+    }
+
+    function applyRawKPointsToTrajectory(pts) {
+      const sk = state.sketch;
+      const N = sk.kx.length;
+      if (!pts.length) return;
+      const prephase = document.getElementById('sk-prephase').checked;
+      let fullPts = pts.slice();
+
+      // If single click / tiny drag, draw point or line from 0
+      if (fullPts.length === 1) {
+        fullPts = [[0, 0], fullPts[0]];
+      } else if (prephase && Math.hypot(fullPts[0][0], fullPts[0][1]) > 2.5) {
+        fullPts = [[0, 0], ...fullPts];
+      }
+
+      const cum = [0];
+      for (let i = 1; i < fullPts.length; i++) {
+        cum.push(cum[i - 1] + Math.hypot(fullPts[i][0] - fullPts[i - 1][0], fullPts[i][1] - fullPts[i - 1][1]));
+      }
+      const tot = cum[cum.length - 1];
+      if (tot < 1e-4) {
+        sk.kx.fill(fullPts[0][0]);
+        sk.ky.fill(fullPts[0][1]);
+      } else {
+        for (let i = 0; i < N; i++) {
+          const u = i / (N - 1);
+          // Gentle ease-in/ease-out at endpoints so G starts near 0
+          const s = (0.15 * (0.5 - 0.5 * Math.cos(Math.PI * u)) + 0.85 * u) * tot;
+          let k = 0;
+          while (k < cum.length - 2 && cum[k + 1] < s) k++;
+          const f = (s - cum[k]) / Math.max(1e-6, cum[k + 1] - cum[k]);
+          sk.kx[i] = fullPts[k][0] + f * (fullPts[k + 1][0] - fullPts[k][0]);
+          sk.ky[i] = fullPts[k][1] + f * (fullPts[k + 1][1] - fullPts[k][1]);
+        }
+      }
+      updateSketchGradsFromK();
+    }
+
+    function drawSketchTab() {
+      if (state.activeTab !== 'sketch') return;
+      const sk = state.sketch;
+      const nIl = Math.max(1, +document.getElementById('sk-interleaves').value || 20);
+      document.getElementById('sk-il-lbl').textContent = nIl;
+
+      let gMax = 0, sMax = 0;
+      for (let i = 0; i < sk.gx.length; i++) {
+        const g = Math.hypot(sk.gx[i], sk.gy[i], sk.gz[i]);
+        if (g > gMax) gMax = g;
+        const px = i === 0 ? 0 : sk.gx[i - 1];
+        const py = i === 0 ? 0 : sk.gy[i - 1];
+        const pz = i === 0 ? 0 : sk.gz[i - 1];
+        const sl = Math.hypot(sk.gx[i] - px, sk.gy[i] - py, sk.gz[i] - pz) * 1e-3 / 10e-6;
+        if (sl > sMax) sMax = sl;
+      }
+      const hw = document.getElementById('sk-hw-badge');
+      hw.textContent = `Peak |G|: ${gMax.toFixed(1)} / 40 mT/m | Slew: ${sMax.toFixed(0)} / 150 T/m/s`;
+      hw.style.color = (gMax <= 40.5 && sMax <= 155) ? 'var(--ok)' : 'var(--warn)';
+
+      // 1. Pulse Waveforms Canvas (RF, Gx, Gy, Gz — interactive!)
+      const gCan = document.getElementById('sk-grad-canvas');
+      const gc = hiDPI(gCan, 340);
+      gc.ctx.clearRect(0, 0, gc.w, gc.h);
+      const padL = 52, padR = 12, padT = 8, padB = 22;
+      const pw = gc.w - padL - padR;
+      const lanes = [
+        { id: 'rf', lbl: 'RF |B1|', col: '#a78bfa', uni: true },
+        { id: 'gx', lbl: 'Gx', col: '#38bdf8', uni: false },
+        { id: 'gy', lbl: 'Gy', col: '#34d399', uni: false },
+        { id: 'gz', lbl: 'Gz', col: '#fbbf24', uni: false }
+      ];
+      const rH = (gc.h - padT - padB) / lanes.length;
+      const rfLen = sk.rf.length;
+      const totSteps = rfLen + sk.gx.length;
+      const maxPlayStep = Math.floor(sk.playFrac * totSteps);
+      const xRead = padL + (rfLen / totSteps) * pw;
+      const gLim = Math.max(42, Math.min(180, gMax * 1.12));
+
+      gc.ctx.strokeStyle = '#263554';
+      gc.ctx.setLineDash([3, 3]);
+      gc.ctx.beginPath(); gc.ctx.moveTo(xRead, padT); gc.ctx.lineTo(xRead, gc.h - padB); gc.ctx.stroke();
+      gc.ctx.setLineDash([]);
+
+      lanes.forEach((ln, idx) => {
+        const y0 = padT + idx * rH, y1 = y0 + rH - 5;
+        const ym = ln.uni ? y1 - 3 : (y0 + y1) / 2;
+        const amp = ln.uni ? (y1 - y0 - 8) : (y1 - y0 - 6) / 2;
+
+        if (sk.target === ln.id) {
+          gc.ctx.fillStyle = 'rgba(59,130,246,0.10)';
+          gc.ctx.fillRect(padL, y0, pw, rH - 3);
+        }
+
+        gc.ctx.strokeStyle = '#1e293b';
+        gc.ctx.beginPath(); gc.ctx.moveTo(padL, ym); gc.ctx.lineTo(gc.w - padR, ym); gc.ctx.stroke();
+
+        gc.ctx.fillStyle = ln.col;
+        gc.ctx.font = '600 11.5px monospace';
+        gc.ctx.textAlign = 'right';
+        gc.ctx.fillText(ln.lbl, padL - 6, (y0 + y1) / 2 + 4);
+
+        gc.ctx.strokeStyle = ln.col;
+        gc.ctx.lineWidth = sk.target === ln.id ? 2.4 : 1.7;
+        gc.ctx.beginPath();
+        if (ln.id === 'rf') {
+          const limR = Math.min(rfLen, maxPlayStep);
+          for (let i = 0; i < limR; i++) {
+            const x = padL + ((i + 0.5) / totSteps) * pw;
+            const y = ym - Math.max(0, Math.min(1.15, sk.rf[i])) * amp;
+            if (i === 0) gc.ctx.moveTo(x, y); else gc.ctx.lineTo(x, y);
+          }
+        } else {
+          const arr = sk[ln.id];
+          const limG = Math.max(0, Math.min(arr.length, maxPlayStep - rfLen));
+          gc.ctx.moveTo(padL, ym);
+          gc.ctx.lineTo(xRead, ym);
+          for (let i = 0; i < limG; i++) {
+            const x = padL + ((rfLen + i + 0.5) / totSteps) * pw;
+            const y = ym - Math.max(-1.05, Math.min(1.05, arr[i] / gLim)) * amp;
+            gc.ctx.lineTo(x, y);
+          }
+        }
+        gc.ctx.stroke();
+      });
+
+      gc.ctx.fillStyle = '#94a3b8';
+      gc.ctx.font = '11px monospace';
+      gc.ctx.textAlign = 'left';
+      gc.ctx.fillText('0ms (RF)', padL, gc.h - 5);
+      gc.ctx.textAlign = 'right';
+      const durMs = (+document.getElementById('sk-dur').value || 3.6) + 0.4;
+      gc.ctx.fillText(`${durMs.toFixed(1)}ms (±${Math.round(gLim)} mT/m)`, gc.w - padR, gc.h - 5);
+
+      // 2. 2D k-space Canvas
+      const dCan = document.getElementById('sk-draw-canvas');
+      const dc = hiDPI(dCan, 340);
+      dc.ctx.clearRect(0, 0, dc.w, dc.h);
+      const sz = Math.min(dc.w, dc.h) - 32;
+      const cx = dc.w / 2, cy = dc.h / 2, kLim = 70;
+      const px = v => cx + (v / kLim) * (sz / 2);
+      const py = v => cy - (v / kLim) * (sz / 2);
+      const r64 = (64 / kLim) * (sz / 2);
+
+      if (sk.target === 'kspace') {
+        dc.ctx.fillStyle = 'rgba(59,130,246,0.06)';
+        dc.ctx.fillRect(cx - sz / 2, cy - sz / 2, sz, sz);
+      }
+
+      dc.ctx.strokeStyle = '#263554';
+      dc.ctx.lineWidth = 1;
+      dc.ctx.strokeRect(cx - r64, cy - r64, r64 * 2, r64 * 2);
+      dc.ctx.setLineDash([3, 3]);
+      dc.ctx.beginPath(); dc.ctx.arc(cx, cy, r64, 0, Math.PI * 2); dc.ctx.stroke();
+      dc.ctx.setLineDash([]);
+      dc.ctx.beginPath();
+      dc.ctx.moveTo(cx - sz / 2, cy); dc.ctx.lineTo(cx + sz / 2, cy);
+      dc.ctx.moveTo(cx, cy - sz / 2); dc.ctx.lineTo(cx, cy + sz / 2);
+      dc.ctx.stroke();
+
+      const endK = Math.max(1, Math.min(sk.kx.length, maxPlayStep - rfLen));
+
+      // Rotated ghost copies
+      dc.ctx.strokeStyle = 'rgba(56,189,248,0.18)';
+      dc.ctx.lineWidth = 1;
+      for (let m = 1; m < Math.min(36, nIl); m++) {
+        const a = (2 * Math.PI * m) / nIl;
+        const ca = Math.cos(a), sa = Math.sin(a);
+        dc.ctx.beginPath();
+        for (let i = 0; i < endK; i += 2) {
+          const rx = ca * sk.kx[i] - sa * sk.ky[i];
+          const ry = sa * sk.kx[i] + ca * sk.ky[i];
+          if (i === 0) dc.ctx.moveTo(px(rx), py(ry)); else dc.ctx.lineTo(px(rx), py(ry));
+        }
+        dc.ctx.stroke();
+      }
+
+      // Primary drawn interleave
+      dc.ctx.strokeStyle = '#fbbf24';
+      dc.ctx.lineWidth = 2.5;
+      dc.ctx.beginPath();
+      dc.ctx.moveTo(px(0), py(0));
+      for (let i = 0; i < endK; i++) {
+        dc.ctx.lineTo(px(sk.kx[i]), py(sk.ky[i]));
+      }
+      dc.ctx.stroke();
+
+      const hi = Math.max(0, endK - 1);
+      dc.ctx.fillStyle = '#f87171';
+      dc.ctx.beginPath(); dc.ctx.arc(px(sk.kx[hi]), py(sk.ky[hi]), 4.5, 0, Math.PI * 2); dc.ctx.fill();
+    }
+
+    // Bind Target & Tool Buttons
+    document.querySelectorAll('#sk-target-btns .btn').forEach(b => {
+      b.onclick = () => setSketchTarget(b.dataset.skt);
+    });
+    document.getElementById('sk-tool-free').onclick = () => setSketchTool('free');
+    document.getElementById('sk-tool-line').onclick = () => setSketchTool('line');
+
+    document.getElementById('sk-btn-clear').onclick = () => {
+      document.getElementById('sk-preset').value = 'clear';
+      loadSketchPreset('clear');
+    };
+
+    document.getElementById('sk-btn-smooth').onclick = () => {
+      const sk = state.sketch;
+      const smooth1D = arr => {
+        const cp = Float32Array.from(arr);
+        for (let i = 1; i < arr.length - 1; i++) {
+          arr[i] = 0.25 * cp[i - 1] + 0.5 * cp[i] + 0.25 * cp[i + 1];
+        }
+      };
+      for (let p = 0; p < 3; p++) {
+        if (sk.target === 'kspace') { smooth1D(sk.kx); smooth1D(sk.ky); }
+        else if (sk.target === 'rf') smooth1D(sk.rf);
+        else { smooth1D(sk.gx); smooth1D(sk.gy); smooth1D(sk.gz); }
+      }
+      if (sk.target === 'kspace') updateSketchGradsFromK();
+      else if (sk.target !== 'rf') updateSketchKFromGrads();
+      markCustomPreset();
+      drawSketchTab();
+    };
+
+    document.getElementById('sk-btn-play').onclick = () => {
+      const sk = state.sketch;
+      if (sk.playing) return;
+      sk.playing = true;
+      sk.playFrac = 0;
+      let prev = 0;
+      const tick = ts => {
+        if (!prev) prev = ts;
+        sk.playFrac += ((ts - prev) / 1000) * 0.65;
+        prev = ts;
+        if (sk.playFrac >= 1) { sk.playFrac = 1; sk.playing = false; }
+        drawSketchTab();
+        if (sk.playing) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    };
+
+    document.getElementById('sk-btn-export').onclick = () => {
+      const sk = state.sketch;
+      const mx = arr => Math.max(1e-5, ...Array.from(arr, v => Math.abs(v)));
+      const mxX = mx(sk.gx), mxY = mx(sk.gy), mxZ = mx(sk.gz), mxRF = mx(sk.rf);
+      const flipDeg = +document.getElementById('sk-flip').value || 15;
+      const rfInt = Array.from(sk.rf).reduce((a, b) => a + Math.abs(b), 0) * 10e-6;
+      const rfPeakHz = rfInt > 1e-9 ? (flipDeg / 360) / (rfInt / mxRF) : 208.333;
+      const fmtSh = (id, arr, scale) => `shape_id ${id}\nnum_samples ${arr.length}\n` + Array.from(arr, v => (v / scale).toFixed(6)).join('\n');
+      const seqTxt = `# Pulseq sequence file (Custom Drawn Pulse)\n[VERSION]\nmajor 1\nminor 5\nrevision 0\n\n[DEFINITIONS]\nAdcRasterTime 1e-07\nBlockDurationRaster 1e-05\nFOV 0.22 0.22 0.005\nGradientRasterTime 1e-05\nName custom_drawn_pulse\nRadiofrequencyRasterTime 1e-06\n\n[BLOCKS]\n1 ${sk.rf.length} 1 0 0 0 0 0\n2 ${sk.gx.length} 0 1 2 3 1 0\n\n[RF]\n1 ${rfPeakHz.toFixed(3)} 1 2 3 200 0 0 0 0 0 e\n\n[GRADIENTS]\n1 ${(mxX * HZ_PER_MTM).toFixed(1)} 0 0 4 0 0\n2 ${(mxY * HZ_PER_MTM).toFixed(1)} 0 0 5 0 0\n3 ${(mxZ * HZ_PER_MTM).toFixed(1)} 0 0 6 0 0\n\n[ADC]\n1 ${sk.gx.length} 10000 0 0 0 0 0 0\n\n[SHAPES]\n${fmtSh(1, sk.rf, mxRF)}\n\nshape_id 2\nnum_samples 2\n0\n0\n\nshape_id 3\nnum_samples ${sk.rf.length}\n` + Array.from({ length: sk.rf.length }, (_, i) => i * 10).join('\n') + `\n\n${fmtSh(4, sk.gx, mxX)}\n\n${fmtSh(5, sk.gy, mxY)}\n\n${fmtSh(6, sk.gz, mxZ)}\n`;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([seqTxt], { type: 'text/plain' }));
+      a.download = 'custom_drawn_pulse.seq';
+      a.click();
+    };
+
+    // ---- 2D k-space Canvas Pointer Drawing ----
+    const skCan = document.getElementById('sk-draw-canvas');
+    function skEventToK(e) {
+      const rect = skCan.getBoundingClientRect();
+      const sz = Math.min(rect.width, rect.height) - 32;
+      const cx = rect.width / 2, cy = rect.height / 2;
+      const kx = ((e.clientX - rect.left - cx) / Math.max(20, sz / 2)) * 70;
+      const ky = -((e.clientY - rect.top - cy) / Math.max(20, sz / 2)) * 70;
+      return [Math.max(-66, Math.min(66, kx)), Math.max(-66, Math.min(66, ky))];
+    }
+
+    skCan.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      try { skCan.setPointerCapture(e.pointerId); } catch (_) {}
+      setSketchTarget('kspace');
+      const pt = skEventToK(e);
+      state.sketch.drawing = true;
+      state.sketch.activeCanvas = 'kspace';
+      state.sketch.rawPts = [pt];
+      markCustomPreset();
+      applyRawKPointsToTrajectory(state.sketch.rawPts);
+      drawSketchTab();
+    });
+
+    skCan.addEventListener('pointermove', e => {
+      const pt = skEventToK(e);
+      document.getElementById('sk-k-live').textContent = `(${pt[0].toFixed(1)}, ${pt[1].toFixed(1)}) \u0394k`;
+      if (!state.sketch.drawing || state.sketch.activeCanvas !== 'kspace') return;
+      e.preventDefault();
+      if (state.sketch.tool === 'line') {
+        state.sketch.rawPts = [state.sketch.rawPts[0], pt];
+        applyRawKPointsToTrajectory(state.sketch.rawPts);
+        drawSketchTab();
+      } else {
+        const pts = state.sketch.rawPts;
+        const last = pts[pts.length - 1];
+        if (Math.hypot(pt[0] - last[0], pt[1] - last[1]) > 0.4) {
+          pts.push(pt);
+          applyRawKPointsToTrajectory(pts);
+          drawSketchTab();
+        }
+      }
+    });
+
+    const endSketchDrag = () => {
+      state.sketch.drawing = false;
+      state.sketch.activeCanvas = null;
+      state.sketch.lastIdx = -1;
+      state.sketch.lineAnchor = null;
+      state.sketch.snapshotArr = null;
+    };
+    skCan.addEventListener('pointerup', endSketchDrag);
+    skCan.addEventListener('pointercancel', endSketchDrag);
+
+    // ---- Pulse Waveform Canvas Pointer Drawing (RF, Gx, Gy, Gz!) ----
+    const skGradCan = document.getElementById('sk-grad-canvas');
+    function applyWaveformEdit(e, isStart) {
+      const sk = state.sketch;
+      const rect = skGradCan.getBoundingClientRect();
+      const padL = 52, padR = 12, padT = 8, padB = 22;
+      const pw = Math.max(40, rect.width - padL - padR);
+      const rH = (rect.height - padT - padB) / 4;
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      const laneIds = ['rf', 'gx', 'gy', 'gz'];
+
+      if (isStart) {
+        const clickedLane = Math.max(0, Math.min(3, Math.floor((y - padT) / rH)));
+        setSketchTarget(laneIds[clickedLane]);
+      }
+
+      const laneIdx = laneIds.indexOf(sk.target);
+      if (laneIdx < 0) return;
+
+      const y0 = padT + laneIdx * rH, y1 = y0 + rH - 5;
+      const rfLen = sk.rf.length;
+      const totSteps = rfLen + sk.gx.length;
+      const stepF = ((x - padL) / pw) * totSteps;
+
+      let arr, idx, val;
+      if (sk.target === 'rf') {
+        arr = sk.rf;
+        idx = Math.max(0, Math.min(rfLen - 1, Math.round(stepF)));
+        const amp = Math.max(10, y1 - y0 - 8);
+        val = Math.max(0, Math.min(1.0, ((y1 - 3) - y) / amp));
+      } else {
+        arr = sk[sk.target];
+        idx = Math.max(0, Math.min(arr.length - 1, Math.round(stepF - rfLen)));
+        const ym = (y0 + y1) / 2;
+        const amp = Math.max(10, (y1 - y0 - 6) / 2);
+        val = Math.max(-40, Math.min(40, ((ym - y) / amp) * 42));
+      }
+
+      if (isStart) {
+        sk.lastIdx = idx;
+        sk.lineAnchor = { idx, val };
+        sk.snapshotArr = Float32Array.from(arr);
+        arr[idx] = val;
+      } else if (sk.tool === 'line' && sk.lineAnchor && sk.snapshotArr) {
+        arr.set(sk.snapshotArr);
+        const a = sk.lineAnchor.idx, b = idx;
+        const va = sk.lineAnchor.val, vb = val;
+        const lo = Math.min(a, b), hi = Math.max(a, b);
+        for (let i = lo; i <= hi; i++) {
+          const f = hi === lo ? 1 : (i - a) / (b - a);
+          arr[i] = va + f * (vb - va);
+        }
+      } else {
+        const pIdx = sk.lastIdx < 0 ? idx : sk.lastIdx;
+        const pVal = arr[pIdx];
+        const lo = Math.min(pIdx, idx), hi = Math.max(pIdx, idx);
+        for (let i = lo; i <= hi; i++) {
+          const f = hi === lo ? 1 : (i - pIdx) / (idx - pIdx);
+          arr[i] = pVal + f * (val - pVal);
+        }
+        sk.lastIdx = idx;
+      }
+
+      if (sk.target !== 'rf') updateSketchKFromGrads();
+      markCustomPreset();
+      drawSketchTab();
+    }
+
+    skGradCan.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      try { skGradCan.setPointerCapture(e.pointerId); } catch (_) {}
+      state.sketch.drawing = true;
+      state.sketch.activeCanvas = 'wave';
+      applyWaveformEdit(e, true);
+    });
+    skGradCan.addEventListener('pointermove', e => {
+      if (!state.sketch.drawing || state.sketch.activeCanvas !== 'wave') return;
+      e.preventDefault();
+      applyWaveformEdit(e, false);
+    });
+    skGradCan.addEventListener('pointerup', endSketchDrag);
+    skGradCan.addEventListener('pointercancel', endSketchDrag);
+
+    document.getElementById('sk-preset').onchange = e => loadSketchPreset(e.target.value);
+    document.getElementById('sk-interleaves').onchange = drawSketchTab;
+    document.getElementById('sk-prephase').onchange = () => {
+      if (state.sketch.rawPts.length) {
+        applyRawKPointsToTrajectory(state.sketch.rawPts);
+        drawSketchTab();
+      }
+    };
+    document.getElementById('sk-dur').onchange = () => loadSketchPreset(document.getElementById('sk-preset').value);
+
+    document.getElementById('btn-sk-sim').onclick = async () => {
+      const btn = document.getElementById('btn-sk-sim');
+      const scoreBadge = document.getElementById('sk-sim-score');
+      btn.disabled = true;
+      scoreBadge.textContent = 'Simulating on CUDA...';
+      try {
+        const r = await fetch('/api/sim_custom_sketch', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            kx: Array.from(state.sketch.kx),
+            ky: Array.from(state.sketch.ky),
+            n_interleaves: +document.getElementById('sk-interleaves').value || 20,
+            dur_ms: +document.getElementById('sk-dur').value || 3.6,
+            flip_deg: +document.getElementById('sk-flip').value || 15,
+            noise: document.getElementById('sk-noise').value
+          })
+        });
+        const d = await r.json();
+        if (d.error) throw new Error(d.error);
+        scoreBadge.textContent = `NRMSE ${d.metrics.nrmse_own_pct}% | ${d.elapsed_s}s on ${d.device.toUpperCase()}`;
+        const box = document.getElementById('sk-result-box');
+        box.innerHTML = `
+          <div class="img-card"><div style="font-weight:600">Reconstructed Brain</div><img src="${d.recon_img}" /><div class="mono" style="font-size:11px">SSIM ${d.metrics.ssim_own} | ${d.metrics.psnr_own_db} dB</div></div>
+          <div class="img-card"><div style="font-weight:600">Error vs Truth (&plusmn;20%)</div><img src="${d.diff_img}" /><div class="mono muted" style="font-size:11px">${d.n_samples.toLocaleString()} samples</div></div>
+        `;
+        box.querySelectorAll('img').forEach(attachZoom);
+      } catch (err) {
+        scoreBadge.textContent = 'Error: ' + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    window.addEventListener('resize', () => {
+      if (state.activeTab === 'steps') study.resize();
+      else if (state.activeTab === 'live') renderLiveFrame();
+      else if (state.activeTab === 'phantom') renderPhantomTab();
+      else if (state.activeTab === 'seq' && state.seqs[state.activeSeqName]) drawFullSeqCanvases(state.seqs[state.activeSeqName]);
+      else if (state.activeTab === 'sketch') drawSketchTab();
+    });
+
+    // -------------------- INIT --------------------
+    loadSketchPreset('spiral');
+    updateLiveSeverityOptions();
+    refreshStatusAndResults().catch(err => {
+      document.getElementById('scan-status').textContent = 'Unable to load simulator data. ' + err.message;
+    });
+  })();
+  </script>
+</body>
+</html>
