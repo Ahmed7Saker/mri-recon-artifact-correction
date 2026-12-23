@@ -6,7 +6,7 @@ Usage:
     python simulator_viewer.py --no-browser   # do not auto-open browser tab
 
 Features:
-  - Immediately loads and plays existing results from `outputs/` (if present) or `results/colab_a100/`.
+  - Immediately loads and plays existing results from `outputs/` (if present) or `results/<run>/`.
   - Streams TR-by-TR pulse waveforms, 2D k-space filling, and progressive 128x128 brain reconstructions.
   - Runs live on-demand PyPulseq + GPU MRzero simulations + Pipe-Menon gridding on your local CUDA GPU
     (caching watched configurations under `outputs/viewer_cache/` so replays are instant).
@@ -45,7 +45,11 @@ from mrisim.device import get_device
 from mrisim.gridding import KBGridder
 
 ROOT_DIR = os.path.dirname(os.path.abspath(__file__))
-DEFAULT_RESULTS_DIR = os.path.join(ROOT_DIR, "results", "colab_a100")
+# Prefer the MRzero A100 run once it has been added; until then show the archived run of the previous simulator.
+_MRZERO_DIR = os.path.join(ROOT_DIR, "results", "mrzero_a100")
+DEFAULT_RESULTS_DIR = (_MRZERO_DIR if os.path.isfile(os.path.join(_MRZERO_DIR, "summary", "summary.csv"))
+                       else os.path.join(ROOT_DIR, "results", "previous_engine_a100"))
+RESULTS_LABEL = os.path.basename(DEFAULT_RESULTS_DIR)
 OUTPUTS_DIR = os.path.join(ROOT_DIR, "outputs")
 CACHE_DIR = os.path.join(OUTPUTS_DIR, "viewer_cache")
 VIEWER_HTML_PATH = os.path.join(ROOT_DIR, "viewer", "index.html")
@@ -160,7 +164,7 @@ def _ensure_design(name, tag="", te_extra=0.0, navigator=False):
     key = (name, tag, float(te_extra), bool(navigator))
     if key not in ENGINE["designs"]:
         seq_dir = os.path.join(OUTPUTS_DIR, "seq")
-        # Reuse existing .seq file in results/colab_a100/seq if already present to save startup time
+        # Reuse existing .seq file in results/<run>/seq if already present to save startup time
         seq_fname = f"{name}{tag}.seq"
         existing_seq = os.path.join(DEFAULT_RESULTS_DIR, "seq", seq_fname)
         if os.path.isfile(existing_seq) and not os.path.isfile(os.path.join(seq_dir, seq_fname)):
@@ -187,7 +191,7 @@ def _ensure_gridder(design_name, dcf_name="pipe-menon"):
 
 # -------------------- EXISTING RESULTS LOADER --------------------
 def resolve_step_folder(step_id):
-    """Prefer outputs/<step_id> if its CSV exists; otherwise fall back to results/colab_a100/<step_id>."""
+    """Prefer outputs/<step_id> if its CSV exists; otherwise fall back to results/<run>/<step_id>."""
     meta = next((m for m in STEPS_META if m["id"] == step_id), None)
     csv_name = meta["csv"] if meta else ""
     out_cand = os.path.join(OUTPUTS_DIR, step_id)
@@ -195,7 +199,7 @@ def resolve_step_folder(step_id):
         return "outputs", out_cand
     ref_cand = os.path.join(DEFAULT_RESULTS_DIR, step_id)
     if os.path.isdir(ref_cand):
-        return "colab_a100", ref_cand
+        return RESULTS_LABEL, ref_cand
     return None, None
 
 
@@ -248,7 +252,7 @@ def load_all_results_payload():
         }
 
     # Summary
-    sum_source = "outputs" if os.path.isfile(os.path.join(OUTPUTS_DIR, "summary", "summary.csv")) else "colab_a100"
+    sum_source = "outputs" if os.path.isfile(os.path.join(OUTPUTS_DIR, "summary", "summary.csv")) else RESULTS_LABEL
     sum_dir = os.path.join(OUTPUTS_DIR if sum_source == "outputs" else DEFAULT_RESULTS_DIR, "summary")
     sum_md_path = os.path.join(sum_dir, "summary.md")
     return {
@@ -263,7 +267,7 @@ def load_all_results_payload():
 
 def list_available_seqs():
     found = {}
-    for src_label, base in [("colab_a100", DEFAULT_RESULTS_DIR), ("outputs", OUTPUTS_DIR)]:
+    for src_label, base in [(RESULTS_LABEL, DEFAULT_RESULTS_DIR), ("outputs", OUTPUTS_DIR)]:
         sdir = os.path.join(base, "seq")
         if os.path.isdir(sdir):
             for fn in sorted(os.listdir(sdir)):
@@ -951,7 +955,7 @@ def main():
     print(f"=== Non-Cartesian MRI Simulator Studio ===")
     print(f"  URL    : {url}")
     print(f"  Device : {gpu['device_name']} (CUDA={gpu['cuda_available']})")
-    print(f"  Results: outputs/, otherwise results/colab_a100/ (unzip results.zip there)")
+    print(f"  Results: preloaded from results/{RESULTS_LABEL}/ (+ live outputs/ updates)")
     if not args.no_browser:
         threading.Timer(0.6, lambda: webbrowser.open(url)).start()
     try:

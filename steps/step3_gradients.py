@@ -29,7 +29,6 @@ import os
 import numpy as np
 
 from mrisim import designs as D, metrics as M, gradient_system as gs
-from mrisim.gridding import KBGridder
 from steps.common import setup, write_csv, image_grid, Timer, NOISE_STATES, SMOOTHING
 
 cfg, out, quick = setup("step3_gradients", __doc__)
@@ -39,7 +38,6 @@ ph = D.Phantom(cfg)
 dsg = {n: D.build(n, cfg) for n in D.NAMES}
 wfs = {n: gs.Waveforms(d) for n, d in dsg.items()}
 recs = {n: D.planned_recon(d, cfg) for n, d in dsg.items()}
-nominal_w = {n: D.Gridded(d.k_img, cfg).w for n, d in dsg.items()}   # planned-path Pipe-Menon, for autofocus
 rows, est_rows, panels = [], [], []
 
 
@@ -48,18 +46,23 @@ def traj_err(k, k_true):
 
 
 def data_only(name, d, wf, sig):
-    """Correction B: parameters from the data -> (trajectory, description, number of reconstructions)."""
-    w = nominal_w[name]
-    entropy_of = lambda k: gs.entropy(KBGridder(k[d.img], cfg).recon(sig, w))
+    """Correction B: parameters from the data -> (trajectory, description, number of reconstructions).
+
+    Every trial trajectory gets its own Pipe-Menon weights. Reusing the planned path's weights for all trials
+    made the entropy search prefer the wrong delay for spiral (1.15 us instead of 5 / 3 us).
+    """
+    entropy_of = lambda k: gs.entropy(D.Gridded(k[d.img], cfg)(sig))
     if name == "radial":
         tau, phi = gs.radial_phase_slope(sig, d.k_img, d.t_adc[d.img], cfg.n_spokes, cfg.fov)
         tx, ty = gs.fit_axis_delays(tau, phi)
         (a,), n = gs.autofocus(lambda a: entropy_of(wf.k_trial((tx, ty), a / 100)), [(0.0, 1.5)], AF_N * 2, AF_ROUNDS)
         return wf.k_trial((tx, ty), a / 100), dict(delay_x_us=tx * 1e6, delay_y_us=ty * 1e6, eddy_pct=a), n
-    (tau, a), n = gs.autofocus(lambda t_us, a: entropy_of(wf.k_trial((t_us * 1e-6,) * 2, a / 100)),
-                               [(-2.0, 8.0), (0.0, 1.5)], AF_N, AF_ROUNDS)
-    return wf.k_trial((tau * 1e-6,) * 2, a / 100), dict(delay_x_us=tau, delay_y_us=tau, eddy_pct=a), n
-
+    # 1) one common delay + eddy strength, 2) the x and y delays separately around it, eddy strength fixed
+    (tau, a), n1 = gs.autofocus(lambda t_us, a: entropy_of(wf.k_trial((t_us * 1e-6,) * 2, a / 100)),
+                                [(-2.0, 8.0), (0.0, 1.5)], AF_N, AF_ROUNDS)
+    (tx, ty), n2 = gs.autofocus(lambda x_us, y_us: entropy_of(wf.k_trial((x_us * 1e-6, y_us * 1e-6), a / 100)),
+                                [(tau - 3.0, tau + 3.0)] * 2, AF_N, AF_ROUNDS)
+    return wf.k_trial((tx * 1e-6, ty * 1e-6), a / 100), dict(delay_x_us=tx, delay_y_us=ty, eddy_pct=a), n1 + n2
 
 for level in LEVEL_NAMES:
     true_sys = gs.LEVELS[level]

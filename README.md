@@ -10,8 +10,8 @@ PyPulseq sequences, simulated with **MRzero Core** on a GPU, reconstructed, and 
 Then three imperfections are added, **B0 off-resonance**, **gradient delay + eddy currents**, and **head
 motion**, and each is corrected for all three designs using only information a real scanner could measure.
 
-> **Results:** the tables and figures come from the full Colab run and live in `results/colab_a100/`
-> (MRzeroCore 1.6.0, 300 dummy pulses). [How to run it again](#9-how-to-run).
+> **Results:** the tables and figures come from the full Colab A100 run (MRzeroCore 1.6.0, 300 dummy pulses),
+> currently stored in `results/previous_engine_a100/`. [How to run it again](#9-how-to-run).
 
 ---
 
@@ -163,8 +163,8 @@ squares, because the simulator's absolute signal scale is arbitrary.
 
 ### Two ground truths: why tables show "a / b"
 MRzero measures each voxel without spatial encoding at the design's TE after the 300 dummy pulses.
-This fixes the ideal contrast at the first imaging excitation. With 300 dummies even CSF is within 0.1 %
-of steady state, so later TRs match it. We band-limit this
+This fixes the ideal contrast at the first imaging excitation. With 300 dummies even the slowest tissue
+(CSF, T1 4.16 s) is within 0.02 % of steady state, so later TRs match it. We band-limit this
 image in two ways for the metrics.
 
 | | own truth (number before "/") | common truth (number after "/") |
@@ -215,7 +215,7 @@ A correction close to **ideal** is as good as possible; close to **uncorrected**
 | Radial | 0.44 / 2.29 / 5.46 | 2.97 / 3.07 / 5.52 | 40.3 / 55.7 / 121.4 |
 | Spiral | 0.80 / 2.43 / 5.65 | 5.00 / 4.42 / 5.90 | 24.5 / 32.3 / 66.0 |
 
-![Step 1](results/colab_a100/step1_reconstruction/step1_images.png)
+![Step 1](results/previous_engine_a100/step1_reconstruction/step1_images.png)
 
 **Findings**
 - Without noise all three are accurate: Cartesian 0.11 %, radial 0.44 %, spiral 0.80 %.
@@ -285,8 +285,8 @@ own frequency. The same method for all three designs, only the reconstruction in
 |  | 100 Hz | 1.32 | 0.82 | 0.82 | 5.12 | 4.98 | 4.98 |
 |  | 200 Hz | 2.79 | 0.91 | 0.91 | 5.69 | 5.01 | 5.01 |
 
-![Field maps](results/colab_a100/step2_b0/step2_field_maps.png)
-![Step 2](results/colab_a100/step2_b0/step2_images.png)
+![Field maps](results/previous_engine_a100/step2_b0/step2_field_maps.png)
+![Step 2](results/previous_engine_a100/step2_b0/step2_images.png)
 
 **Findings**
 - **Spiral is the most sensitive** (0.80 % -> 2.79 % at 200 Hz): its readout is 3x longer, so the wrong frequency
@@ -321,8 +321,12 @@ sequence. Example (strong): fitted delay x 5.02 us (true 5), eddy 0.773 % @ 0.10
 delays + one eddy term with an assumed 1 ms time constant):
 - radial: the delay of every spoke from the phase slope of its projection, fitted per axis; then autofocus
   for the eddy strength;
-- Cartesian and spiral: autofocus over (delay, eddy strength): trial reconstructions, keep the sharpest
-  (lowest entropy).
+- Cartesian and spiral: autofocus over (delay, eddy strength), then over the x and y delays separately:
+  trial reconstructions, keep the sharpest (lowest entropy). Every trial is reconstructed with its own
+  Pipe-Menon weights. The archived run reused the planned path's weights for every trial, which steered the
+  spiral search to 1.15 us on both axes (true 5 / 3 us) and gave its 18.31 % data-only error.
+- Cartesian: a delay shared by every readout line only adds a phase ramp, so a magnitude-sharpness search
+  cannot see it; Cartesian data-only therefore stays close to uncorrected.
 
 Cartesian with the planned path uses the FFT; every corrected path is off the grid and uses gridding.
 
@@ -342,7 +346,7 @@ Cartesian with the planned path uses the FFT; every corrected path is off the gr
 |  | moderate | 12.81 | 0.81 | 9.69 | 0.81 | 13.60 | 4.99 | 10.76 | 4.99 |
 |  | strong | 23.76 | 0.86 | 18.47 | 0.86 | 24.07 | 4.97 | 18.93 | 4.97 |
 
-![Step 3](results/colab_a100/step3_gradients/step3_images.png)
+![Step 3](results/previous_engine_a100/step3_gradients/step3_images.png)
 
 **Findings**
 - **Radial and spiral are badly damaged** (31.43 % and 23.76 % at the strong level); **Cartesian barely**
@@ -390,8 +394,8 @@ k-space centre and is compared with a reference image at trial rotations and shi
 
 "-" = self-navigation is not possible for Cartesian (its lines do not all pass the k-space centre).
 
-![Step 4](results/colab_a100/step4_motion/step4_images.png)
-![Motion estimates](results/colab_a100/step4_motion/step4_motion.png)
+![Step 4](results/previous_engine_a100/step4_motion/step4_images.png)
+![Motion estimates](results/previous_engine_a100/step4_motion/step4_motion.png)
 
 **Findings**
 - **Motion damages all three designs** (12-18 % at 4 mm / 4 deg).
@@ -454,7 +458,7 @@ To refresh a cached case, use **Recompute** in Live scan and reload the viewer.
    L4), then **Runtime > Run all**.
 3. Upload `colab_bundle.zip` when cell 2 asks. Nothing else needs uploading.
 4. The last cell downloads `results.zip`. Leave `QUICK = False` for the full experiment.
-5. Unzip `results.zip` into `results/colab_a100/`, so that `results/colab_a100/summary/summary.md` exists.
+5. Unzip `results.zip` into `results/mrzero_a100/`, so that `results/mrzero_a100/summary/summary.md` exists.
    The figures in this README and the viewer's **Compare results** read that folder.
 
    If a step fails, whatever finished is still downloaded and the last cell then reports the failure.
@@ -482,7 +486,8 @@ results**. Run scripts from the repository root.
 | `steps/` | the four steps + summary: the scripts you run |
 | `data/` | the BrainWeb phantom |
 | `notebooks/` | `run_on_colab.ipynb`: runs everything on a Colab GPU |
-| `results/colab_a100/` | the results of the full Colab run: unzip `results.zip` here (see section 9) |
+| `results/previous_engine_a100/` | the full Colab A100 run (MRzero, 300 dummy pulses) shown in this README |
+| `results/mrzero_a100/` | where to unzip `results.zip` from a new run (see section 9); the viewer loads it first |
 | `outputs/` | *not in the repository; appears when you run the code*: where the scripts write. Copy a finished run to `results/<name>/` to keep it. `--quick` test runs also write here. |
 
 Never kept in the repository (regenerated): `outputs/`, `results.zip`, `colab_bundle.zip`, `*.seq` in the root.

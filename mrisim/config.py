@@ -17,8 +17,9 @@ class Config:
     # ---- spoiled gradient echo
     TR: float = 10e-3            # [s]
     flip_deg: float = 15.0
-    n_dummy: int = 300           # dummy excitations: the slowest tissue (CSF, T1 4.2 s) ends within 0.1 % of
-                                 # steady state, so the first-TR ground truth holds for the whole scan
+    # dummy excitations so the signal reaches steady state. The slowest tissue (CSF, T1 4.16 s) relaxes towards
+    # it by cos(15 deg) * exp(-TR/T1) per pulse: after 150 pulses it is still 5.4 % off, after 300 pulses 0.02 %.
+    n_dummy: int = 300
     dwell: float = 10e-6         # time per k-space step along the Cartesian / radial readout [s]
     readout_os: int = 2          # readout oversampling (ADC samples twice per k-space step)
     # ---- the three designs
