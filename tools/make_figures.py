@@ -17,6 +17,7 @@ import pypulseq as pp
 from matplotlib import font_manager, rc_context
 from matplotlib.figure import Figure
 from matplotlib.lines import Line2D
+from matplotlib.patches import FancyBboxPatch
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -116,6 +117,43 @@ def legend(fig, theme, entries, dashed=None):
         handles.append(Line2D([], [], color=theme["soft"], linewidth=1.3, linestyle=(0, (4, 3)), label=dashed))
     fig.legend(handles=handles, loc="upper left", bbox_to_anchor=(0.045, 1.0), ncols=len(handles), frameon=False,
                fontsize=9.5, labelcolor=theme["ink"], handlelength=1.8, columnspacing=2.0)
+
+
+# ------------------------------------------------------------------ the whole chain
+def pipeline_chart(theme):
+    """From the pulse sequence to the score. The artifact and what a scanner can measure join from below."""
+    width, height = 9.6, 2.24                                    # all positions in inches
+    fig = Figure(figsize=(width, height))
+    ax = fig.add_axes((0, 0, 1, 1))
+    ax.set(xlim=(0, width), ylim=(0, height))
+    ax.axis("off")
+
+    def box(x, y, w, h, title, text, color):
+        ax.add_patch(FancyBboxPatch((x - w / 2, y - h / 2), w, h, boxstyle="round,pad=0,rounding_size=0.07",
+                                    facecolor=theme["surface"], edgecolor=color, linewidth=1.5))
+        ax.text(x, y + h / 2 - 0.2, title, ha="center", va="center", fontsize=10.5, fontweight="bold")
+        ax.text(x, y - 0.13, text, ha="center", va="center", fontsize=9.5, color=theme["soft"], linespacing=1.35)
+
+    def arrow(start, end, color):
+        ax.annotate("", end, start, arrowprops=dict(arrowstyle="-|>", color=color, linewidth=1.5, shrinkA=0, shrinkB=0,
+                                                    mutation_scale=13))
+
+    chain = (("Pulse sequence", "PyPulseq, saved\nas a .seq file"), ("k-space path", "and timing, read\nfrom the file"),
+             ("Simulation", "of a brain slice\nin MRzero Core"), ("Receiver noise", "complex Gaussian,\nSNR 30"),
+             ("Reconstruction", "inverse FFT\nor gridding"), ("Score", "against the\nground truth"))
+    step, w, top, below = 1.632, 1.33, 1.75, 0.45
+    centres = [0.72 + i * step for i in range(len(chain))]
+    for x, (title, text) in zip(centres, chain):
+        box(x, top, w, 0.86, title, text, theme["axis"])
+    for x in centres[:-1]:
+        arrow((x + w / 2 + 0.03, top), (x + step - w / 2 - 0.02, top), theme["soft"])
+    joining = ((centres[2], "Artifact", "field map, gradient errors\nor head motion", "orange"),
+               (centres[4], "What a scanner can measure", "field map, calibration,\nnavigator, the data itself",
+                "blue"))
+    for x, title, text, color in joining:
+        box(x, below, 2.45, 0.8, title, text, theme[color])
+        arrow((x, below + 0.43), (x, top - 0.45), theme[color])
+    return fig
 
 
 # ------------------------------------------------------------------ error charts
@@ -335,6 +373,7 @@ def hero(theme):
 def main():
     IMAGES.mkdir(parents=True, exist_ok=True)
     save(hero, THEMES["dark"], "hero.png")
+    themed(pipeline_chart, "pipeline")
     themed(designs_chart, "designs")
     themed(density_chart, "step1-density")
     themed(smoothing_chart, "step1-smoothing")

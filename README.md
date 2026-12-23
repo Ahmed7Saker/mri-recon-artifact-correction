@@ -70,16 +70,12 @@ field, gradients or motion, which no real scanner knows: it is the target, not a
 
 ## 1. How it works
 
-```mermaid
-flowchart LR
-    A["Pulse sequence<br/>(PyPulseq .seq file)"] --> B["k-space path<br/>and timing"]
-    B --> C["Bloch simulation<br/>of a brain slice<br/>(MRzero Core, GPU)"]
-    X["Artifact:<br/>field map, gradient errors<br/>or head motion"] -.-> C
-    C --> D["Receiver<br/>noise"]
-    D --> E["Reconstruction<br/>(FFT or gridding)"]
-    M["What a scanner can measure:<br/>field map, calibration,<br/>navigator"] -.-> E
-    E --> F["Score against<br/>the ground truth"]
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/pipeline-dark.png">
+  <img alt="Pulse sequence, k-space path, simulation, noise, reconstruction and score. The artifact enters the simulation, the measurement enters the reconstruction." src="docs/images/pipeline-light.png">
+</picture>
+
+*The artifact (orange) enters the simulation. The correction may only use what a real scanner can measure (blue).*
 
 ### The phantom
 

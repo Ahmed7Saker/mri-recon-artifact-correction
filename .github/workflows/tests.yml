@@ -29,4 +29,6 @@ jobs:
       - name: Lint
         run: ruff check .
       - name: Test
-        run: python -m pytest
+        run: |
+          python -c "import MRzeroCore"      # the simulator's tests would be skipped without it
+          python -m pytest
