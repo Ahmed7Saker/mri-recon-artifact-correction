@@ -3,10 +3,10 @@
 <p align="center"><strong>Cartesian, radial and spiral reconstruction, from pulse sequence to corrected image</strong></p>
 
 <p align="center">
-  <a href="https://github.com/Ahmed7Saker/noncartesian-mri-sim/actions/workflows/tests.yml"><img alt="Tests" src="https://github.com/Ahmed7Saker/noncartesian-mri-sim/actions/workflows/tests.yml/badge.svg"></a>
+  <a href="https://github.com/Ahmed7Saker/mri-recon-artifact-correction/actions/workflows/tests.yml"><img alt="Tests" src="https://github.com/Ahmed7Saker/mri-recon-artifact-correction/actions/workflows/tests.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-257de0"></a>
   <a href="requirements.txt"><img alt="Python 3.10 or newer" src="https://img.shields.io/badge/python-3.10%2B-257de0"></a>
-  <a href="https://colab.research.google.com/github/Ahmed7Saker/noncartesian-mri-sim/blob/main/notebooks/run_on_colab.ipynb"><img alt="Open in Colab" src="https://colab.research.google.com/assets/colab-badge.svg"></a>
+  <a href="https://colab.research.google.com/github/Ahmed7Saker/mri-recon-artifact-correction/blob/main/notebooks/run_on_colab.ipynb"><img alt="Open in Colab" src="https://colab.research.google.com/assets/colab-badge.svg"></a>
 </p>
 
 ![Cartesian, radial and spiral sampling above the same brain slice, half uncorrected and half corrected](docs/images/hero.png)
@@ -525,14 +525,14 @@ background, more than half of the pixels, pulls it down.
 
 The full study needs an NVIDIA GPU. It took 16 minutes on an A100 (80 GB).
 
-**In the browser (no installation).** Open the [Colab notebook](https://colab.research.google.com/github/Ahmed7Saker/noncartesian-mri-sim/blob/main/notebooks/run_on_colab.ipynb),
+**In the browser (no installation).** Open the [Colab notebook](https://colab.research.google.com/github/Ahmed7Saker/mri-recon-artifact-correction/blob/main/notebooks/run_on_colab.ipynb),
 choose a GPU under *Runtime > Change runtime type*, and run all cells. The last cell downloads `results.zip`.
 
 **On your own computer** (Python 3.10 or newer):
 
 ```bash
-git clone https://github.com/Ahmed7Saker/noncartesian-mri-sim.git
-cd noncartesian-mri-sim
+git clone https://github.com/Ahmed7Saker/mri-recon-artifact-correction.git
+cd mri-recon-artifact-correction
 python -m pip install -r requirements.txt
 
 python run_all.py                    # the four steps and the summary

@@ -13,7 +13,7 @@ authors:
     family-names: Farahat
 version: 1.0.0
 license: MIT
-repository-code: https://github.com/Ahmed7Saker/noncartesian-mri-sim
+repository-code: https://github.com/Ahmed7Saker/mri-recon-artifact-correction
 keywords:
   - MRI
   - image reconstruction
