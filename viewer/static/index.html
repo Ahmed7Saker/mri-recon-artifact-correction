@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MRI Artifact Studio · Cartesian, radial and spiral reconstruction</title>
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css">
+  <script type="module" src="/static/js/main.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><svg viewBox="-22 -22 44 44" id="logo" aria-hidden="true"></svg>MRI Artifact Studio</div>
+    <nav id="main-tabs" aria-label="Workspace">
+      <button class="tab-btn active" data-tab="study" data-icon="layers">Case studies</button>
+      <button class="tab-btn" data-tab="live" data-icon="pulse">Live scan</button>
+      <button class="tab-btn" data-tab="phantom" data-icon="brain">Phantom</button>
+      <button class="tab-btn" data-tab="sequence" data-icon="sequence">Sequences</button>
+      <button class="tab-btn" data-tab="designer" data-icon="pen">Pulse designer</button>
+    </nav>
+    <div class="row">
+      <span id="device" class="muted"></span>
+      <button class="btn primary" id="present" data-icon="present" title="Present the case studies (P)">Present</button>
+    </div>
+  </header>
+
+  <!-- Batch run started from the viewer -->
+  <section id="job-drawer" class="card" hidden>
+    <div class="row between">
+      <div class="row"><span class="dot" id="job-dot"></span><strong id="job-title"></strong><span id="job-timer" class="mono muted"></span></div>
+      <div class="row"><button id="job-stop" class="btn danger">Stop</button><button id="job-hide" class="btn">Hide</button></div>
+    </div>
+    <pre id="job-log" class="terminal"></pre>
+  </section>
+
+  <!-- ==================== Case studies ==================== -->
+  <div id="tab-study" class="tab-panel">
+    <aside>
+      <div class="library">
+        <h3>Case library</h3>
+        <nav id="cases" aria-label="Case library"></nav>
+        <button class="side-action" id="summary" data-icon="bars" disabled>Study summary</button>
+      </div>
+      <div class="settings">
+        <div class="row between"><h3>Scan settings</h3><button id="reset" data-icon="reset" title="Reset this case" aria-label="Reset this case"></button></div>
+        <div id="scan-settings"></div>
+        <button id="open-live" class="btn" data-icon="pulse">Inspect live scan</button>
+      </div>
+      <details class="batch">
+        <summary>Batch simulations</summary>
+        <label><input type="checkbox" id="job-quick"> Quick mode</label>
+        <button id="job-run-step" class="btn">Run this step</button>
+        <button id="job-run-all" class="btn">Run all steps</button>
+      </details>
+    </aside>
+    <main>
+      <div class="showbar">
+        <div class="row"><button id="exit" class="btn" data-icon="back">Exit</button><span id="position"></span></div>
+        <div class="row">
+          <button class="btn" id="prev" data-icon="left" title="Previous case (←)" aria-label="Previous case"></button>
+          <button class="btn" id="next" data-icon="right" title="Next case (→)" aria-label="Next case"></button>
+          <button class="btn primary" id="tour"></button>
+          <button class="btn" id="full" data-icon="expand" title="Toggle full screen (F)" aria-label="Toggle full screen"></button>
+        </div>
+      </div>
+      <section id="workspace">
+        <div class="heading row between">
+          <div><h1 id="case-title"></h1><div id="protocol" class="muted"></div></div>
+          <div class="row tools">
+            <div id="designs" role="group" aria-label="Sampling trajectory"></div>
+            <div class="export-wrap">
+              <button class="btn" id="export" data-icon="download" disabled>Export</button>
+              <div id="exports" hidden>
+                <button id="export-image" data-icon="image">Slide image (.png)</button>
+                <button id="export-video" data-icon="video">Demo clip (.webm)</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div id="capture-status" role="status"></div>
+        <section id="stage">
+          <div class="panes">
+            <article>
+              <div class="pane-top"><strong>k-space trajectory</strong><span class="tag" id="path-name"></span></div>
+              <div class="screen"><canvas id="path" aria-label="Sampled k-space"></canvas></div>
+              <div class="caption" id="path-key"></div>
+            </article>
+            <article>
+              <div class="pane-top"><select id="middle" aria-label="Middle image"></select><button class="zoom" data-icon="expand" aria-label="Enlarge middle image"></button></div>
+              <div class="screen"><img id="middle-img" alt=""></div>
+              <div class="caption" id="middle-info"></div>
+            </article>
+            <article>
+              <div class="pane-top"><select id="right" aria-label="Right image"></select><button class="zoom" data-icon="expand" aria-label="Enlarge right image"></button></div>
+              <div class="screen"><img id="right-img" alt=""></div>
+              <div class="caption" id="right-info"></div>
+            </article>
+          </div>
+          <div id="playback">
+            <button id="play" class="btn primary" aria-label="Play scan" title="Play or pause (Space)"></button>
+            <button id="restart" data-icon="reset" title="Restart scan" aria-label="Restart scan"></button>
+            <span id="shots" class="mono"></span>
+            <input type="range" aria-label="Scan progress" id="progress" min="0" max="0" value="0">
+            <select id="speed" aria-label="Playback speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+            <button id="magnify" title="Zoom both images"></button>
+          </div>
+          <div id="scan-status" role="status">Loading…</div>
+        </section>
+        <div id="scores"></div>
+        <div id="finding"><span data-icon="bulb"></span><div id="insight"></div></div>
+      </section>
+      <section id="overview" hidden>
+        <h1>Study summary</h1>
+        <p class="muted">NRMSE against each design’s own reference: clean data, no smoothing, strongest level of each imperfection.</p>
+        <div id="summary-grid"></div>
+      </section>
+      <section class="card" id="analysis">
+        <div class="row between">
+          <h2 id="analysis-title"></h2>
+          <div class="row"><span class="muted" id="analysis-source"></span>
+            <select id="metric" aria-label="Comparison metric">
+              <option value="nrmse_own_pct">NRMSE · own (%) ↓</option>
+              <option value="nrmse_common_pct">NRMSE · common (%) ↓</option>
+              <option value="ssim_own">SSIM · own ↑</option>
+              <option value="psnr_own_db">PSNR · own (dB) ↑</option>
+            </select>
+          </div>
+        </div>
+        <div id="bars"></div>
+        <p class="muted" id="metric-help"></p>
+        <details><summary id="data-title"></summary>
+          <div class="scroll"><table><thead id="data-head"></thead><tbody id="data-body" class="mono"></tbody></table></div>
+        </details>
+        <details id="figures"><summary>Figures of the full run</summary><div id="figure-list"></div></details>
+        <details><summary id="log-title"></summary><pre id="log-text" class="terminal"></pre></details>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== Live scan ==================== -->
+  <div id="tab-live" class="tab-panel" hidden>
+    <section class="card stack">
+      <div class="row between">
+        <div class="row">
+          <label>Design <select id="live-design"></select></label>
+          <label>Imperfection <select id="live-imperfection"></select></label>
+          <label id="live-severity-label">Severity <select id="live-severity"></select></label>
+          <label>Noise <select id="live-noise"></select></label>
+          <label>Density compensation <select id="live-dcf"></select></label>
+          <label>Smoothing <select id="live-smoothing"></select></label>
+        </div>
+        <div class="row">
+          <button id="live-run" class="btn primary">Run scan</button>
+          <button id="live-refresh" class="btn" title="Simulate again instead of loading the saved scan">Recompute</button>
+        </div>
+      </div>
+      <div id="live-status" class="mono muted"></div>
+    </section>
+    <details><summary>Simulation log</summary><pre class="terminal" id="live-log"></pre></details>
+    <div class="columns thirds">
+      <section class="card stack">
+        <div class="row between"><h2>k-space trajectory</h2><span id="live-shot" class="badge mono"></span></div>
+        <canvas id="live-path" class="plot"></canvas>
+        <div class="row between small muted"><span id="live-key"></span><span id="live-facts" class="mono"></span></div>
+      </section>
+      <section class="card stack">
+        <div class="row between"><h2>Image so far</h2><span id="live-error" class="badge mono"></span></div>
+        <img id="live-image" class="live-image" alt="Reconstruction of the shots acquired so far">
+        <div class="row">
+          <button id="live-play" class="btn primary"></button>
+          <input id="live-progress" type="range" min="0" max="0" value="0" aria-label="Scan progress">
+          <select id="live-speed" aria-label="Playback speed"><option value="480">Slow</option><option value="250" selected>Normal</option><option value="110">Fast</option></select>
+        </div>
+      </section>
+      <section class="card stack">
+        <div class="row between"><h2 id="live-side-title"></h2><button id="live-inspect" class="btn">Inspect this TR</button></div>
+        <canvas id="live-side" class="plot"></canvas>
+        <div id="live-side-caption" class="small muted mono"></div>
+      </section>
+    </div>
+    <section class="card stack"><h2>Final images</h2><div id="live-images" class="image-grid"></div></section>
+  </div>
+
+  <!-- ==================== Phantom ==================== -->
+  <div id="tab-phantom" class="tab-panel" hidden>
+    <section class="card"><h2>BrainWeb subject 05, axial slice 64</h2><div id="phantom-facts" class="muted">Loading the phantom…</div></section>
+    <div class="columns wide-left">
+      <section class="card stack"><h2>Tissue maps and ground truths</h2><div id="phantom-maps" class="image-grid"></div></section>
+      <section class="card stack">
+        <h2>Why dummy pulses?</h2>
+        <p class="muted">TR is much shorter than T1, so every pulse finds less recovered magnetization, until recovery and
+          excitation balance. Data recorded before that steady state would weight k-space unevenly.</p>
+        <canvas id="phantom-signal" class="plot"></canvas>
+      </section>
+    </div>
+  </div>
+
+  <!-- ==================== Sequences ==================== -->
+  <div id="tab-sequence" class="tab-panel" hidden>
+    <section class="card stack">
+      <div class="row between">
+        <div class="row" id="seq-files"></div>
+        <label class="btn">Open a .seq file<input type="file" id="seq-open" accept=".seq" hidden></label>
+      </div>
+      <div class="row between divided">
+        <div class="row grow">
+          <span class="muted">TR</span>
+          <button id="seq-prev" class="btn" data-icon="left" aria-label="Previous TR"></button>
+          <input id="seq-tr" type="number" min="1" value="1" class="mono" aria-label="TR number">
+          <button id="seq-next" class="btn" data-icon="right" aria-label="Next TR"></button>
+          <span id="seq-kind" class="badge mono"></span>
+          <input id="seq-slider" type="range" min="1" max="1" value="1" class="grow" aria-label="TR number">
+          <button class="btn" data-jump="dummy">First dummy</button>
+          <button class="btn" data-jump="first">First imaging</button>
+          <button class="btn" data-jump="middle">Middle</button>
+        </div>
+        <div class="row">
+          <label><input type="checkbox" id="seq-overlay"> Overlay imaging TRs</label>
+          <label><input type="checkbox" id="seq-trim" checked> Hide the idle time</label>
+          <button id="seq-play" class="btn primary" data-icon="play">Play TR</button>
+        </div>
+      </div>
+    </section>
+    <div class="columns wide-left">
+      <section class="card stack">
+        <div class="row between"><h2>Pulse sequence diagram</h2><span id="seq-cursor" class="mono muted">Point at a waveform to read it</span></div>
+        <canvas id="seq-waves" class="plot tall crosshair"></canvas>
+      </section>
+      <section class="card stack">
+        <div class="row between"><h2>k-space path</h2><span id="seq-k" class="mono muted"></span></div>
+        <canvas id="seq-path" class="plot tall"></canvas>
+        <div id="seq-facts" class="small muted mono"></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ==================== Pulse designer ==================== -->
+  <div id="tab-designer" class="tab-panel" hidden>
+    <section class="card stack">
+      <div class="row between">
+        <div class="row" id="draw-targets">
+          <strong>Draw</strong>
+          <button class="btn active" data-target="kspace">k-space path</button>
+          <button class="btn" data-target="gx">Gx</button>
+          <button class="btn" data-target="gy">Gy</button>
+          <button class="btn" data-target="gz">Gz</button>
+          <button class="btn" data-target="rf">RF</button>
+        </div>
+        <div class="row" id="draw-tools">
+          <strong>with</strong>
+          <button class="btn active" data-tool="free">Freehand</button>
+          <button class="btn" data-tool="line">Straight line</button>
+          <button id="draw-smooth" class="btn" title="Smooth the drawing to lower its slew rate">Smooth</button>
+          <button id="draw-clear" class="btn">Clear</button>
+          <button id="draw-play" class="btn" data-icon="play">Play</button>
+          <button id="draw-export" class="btn" data-icon="download">Export .seq</button>
+        </div>
+      </div>
+      <div class="row between divided">
+        <div class="row">
+          <label>Template
+            <select id="draw-template">
+              <option value="custom">Your drawing</option>
+              <option value="spiral" selected>Spiral</option>
+              <option value="rosette">Rosette</option>
+              <option value="radial">Radial spoke</option>
+              <option value="cartesian">Cartesian line</option>
+              <option value="clear">Empty</option>
+            </select>
+          </label>
+          <label>Shots <input id="draw-shots" type="number" min="1" max="128" value="20" class="mono"></label>
+          <label>Readout (ms) <input id="draw-duration" type="number" min="0.8" max="10" step="0.2" value="3.6" class="mono"></label>
+          <label>Flip angle (°) <input id="draw-flip" type="number" min="5" max="90" value="15" class="mono"></label>
+          <label>Noise <select id="draw-noise"><option value="clean">Clean</option><option value="noisy">SNR 30</option></select></label>
+          <label title="Add the way from the k-space centre to the start of the drawing"><input type="checkbox" id="draw-prephase" checked> Start from the centre</label>
+        </div>
+        <div class="row"><span id="draw-limits" class="badge mono"></span><button id="draw-scan" class="btn primary">Scan the phantom</button></div>
+      </div>
+    </section>
+    <div class="columns designer">
+      <section class="card stack">
+        <h2>Waveforms</h2>
+        <canvas id="draw-waves" class="plot tall crosshair"></canvas>
+        <div class="small muted">Drag in a lane to draw. The k-space path follows: k(t) = γ ∫ G dt.</div>
+      </section>
+      <section class="card stack">
+        <div class="row between"><h2>k-space path</h2><span id="draw-position" class="mono muted small"></span></div>
+        <canvas id="draw-path" class="plot tall crosshair"></canvas>
+        <div class="small muted">Drag to draw one shot. The scan repeats it <strong id="draw-shots-label"></strong> times, rotated over 360°.</div>
+      </section>
+      <section class="card stack">
+        <div class="row between"><h2>Scan result</h2><span id="draw-score" class="badge mono">Not scanned yet</span></div>
+        <div id="draw-result" class="image-grid single"><p class="muted">Draw a path or pick a template, then scan the phantom with it.</p></div>
+      </section>
+    </div>
+  </div>
+
+  <div id="lightbox" hidden><img id="lightbox-img" src="" alt="Enlarged image"></div>
+</body>
+</html>

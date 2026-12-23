@@ -1,0 +1,28 @@
+=== step1_reconstruction ===
+Simulator: MRzeroCore 1.6.0 (spoiled GRE, FID graph)
+[cartesian] 32768 samples, TE 1.28 ms, dwell 5.00 us, noise sigma 0.825, simulated in 3.1 s
+    fft        smoothing none   : NRMSE own clean 0.11 %, noisy 4.09 % | common clean 0.11 %, noisy 4.09 % | image SNR 29.5
+    fft        smoothing mild   : NRMSE own clean 2.88 %, noisy 4.05 % | common clean 2.88 %, noisy 4.05 % | image SNR 40.9
+    fft        smoothing hamming: NRMSE own clean 5.69 %, noisy 5.88 % | common clean 5.69 %, noisy 5.88 % | image SNR 73.9
+[radial   ] 51456 samples, TE 1.28 ms, dwell 5.00 us, noise sigma 0.825, simulated in 1.9 s
+    ramp       smoothing none   : NRMSE own clean 3.27 %, noisy 4.39 % | common clean 3.67 %, noisy 4.70 % | image SNR 42.3
+    ramp       smoothing mild   : NRMSE own clean 3.94 %, noisy 4.49 % | common clean 4.32 %, noisy 4.83 % | image SNR 57.4
+    ramp       smoothing hamming: NRMSE own clean 6.52 %, noisy 6.59 % | common clean 6.75 %, noisy 6.83 % | image SNR 125.3
+    voronoi    smoothing none   : NRMSE own clean 3.27 %, noisy 4.39 % | common clean 3.67 %, noisy 4.70 % | image SNR 42.4
+    voronoi    smoothing mild   : NRMSE own clean 3.94 %, noisy 4.49 % | common clean 4.32 %, noisy 4.83 % | image SNR 57.4
+    voronoi    smoothing hamming: NRMSE own clean 6.52 %, noisy 6.59 % | common clean 6.75 %, noisy 6.83 % | image SNR 125.3
+    pipe-menon smoothing none   : NRMSE own clean 0.43 %, noisy 2.97 % | common clean 1.72 %, noisy 3.39 % | image SNR 40.3
+    pipe-menon smoothing mild   : NRMSE own clean 2.29 %, noisy 3.07 % | common clean 2.89 %, noisy 3.54 % | image SNR 55.7
+    pipe-menon smoothing hamming: NRMSE own clean 5.46 %, noisy 5.52 % | common clean 5.73 %, noisy 5.79 % | image SNR 121.4
+[spiral   ] 44340 samples, TE 0.13 ms, dwell 1.70 us, noise sigma 1.42, simulated in 2.0 s
+    analytic   smoothing none   : NRMSE own clean 0.91 %, noisy 5.10 % | common clean 1.90 %, noisy 5.36 % | image SNR 24.1
+    analytic   smoothing mild   : NRMSE own clean 2.42 %, noisy 4.50 % | common clean 2.99 %, noisy 4.84 % | image SNR 31.6
+    analytic   smoothing hamming: NRMSE own clean 5.43 %, noisy 5.71 % | common clean 5.71 %, noisy 5.97 % | image SNR 64.5
+    voronoi    smoothing none   : NRMSE own clean 0.68 %, noisy 4.89 % | common clean 1.83 %, noisy 5.17 % | image SNR 24.9
+    voronoi    smoothing mild   : NRMSE own clean 2.41 %, noisy 4.36 % | common clean 2.98 %, noisy 4.70 % | image SNR 32.7
+    voronoi    smoothing hamming: NRMSE own clean 5.72 %, noisy 5.95 % | common clean 5.99 %, noisy 6.21 % | image SNR 66.8
+    pipe-menon smoothing none   : NRMSE own clean 0.80 %, noisy 5.00 % | common clean 1.88 %, noisy 5.26 % | image SNR 24.5
+    pipe-menon smoothing mild   : NRMSE own clean 2.42 %, noisy 4.42 % | common clean 3.01 %, noisy 4.76 % | image SNR 32.3
+    pipe-menon smoothing hamming: NRMSE own clean 5.66 %, noisy 5.90 % | common clean 5.92 %, noisy 6.15 % | image SNR 66.0
+saved outputs/step1_reconstruction/step1_results.csv (42 rows)
+saved outputs/step1_reconstruction/step1_images.png

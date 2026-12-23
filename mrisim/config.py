@@ -1,7 +1,9 @@
-"""All shared parameters live here, so every module uses the same numbers."""
+"""All shared parameters live here, so every module and every step uses the same numbers."""
 from dataclasses import dataclass
+from pathlib import Path
 
-GAMMA_BAR = 42.577478e6          # gyromagnetic ratio / 2pi for 1H [Hz/T]
+GAMMA_BAR = 42.577478e6          # gyromagnetic ratio / 2 pi of 1H [Hz/T]
+ROOT = Path(__file__).resolve().parents[1]
 
 
 @dataclass(frozen=True)
@@ -17,30 +19,32 @@ class Config:
     # ---- spoiled gradient echo
     TR: float = 10e-3            # [s]
     flip_deg: float = 15.0
-    # dummy excitations so the signal reaches steady state. The slowest tissue (CSF, T1 4.16 s) relaxes towards
-    # it by cos(15 deg) * exp(-TR/T1) per pulse: after 150 pulses it is still 5.4 % off, after 300 pulses 0.02 %.
-    n_dummy: int = 300
+    # Dummy pulses bring the signal to its steady state. The slowest tissue (CSF, T1 4.16 s) approaches it by
+    # cos(15 deg) * exp(-TR/T1) per pulse: still 5.4 % off after 150 pulses, 0.003 % off after 350.
+    n_dummy: int = 350
     dwell: float = 10e-6         # time per k-space step along the Cartesian / radial readout [s]
-    readout_os: int = 2          # readout oversampling (ADC samples twice per k-space step)
-    # ---- the three designs
+    readout_os: int = 2          # readout oversampling (ADC samples per k-space step)
+    # ---- the three designs (Cartesian acquires N lines)
     n_spokes: int = 201          # radial
     n_interleaves: int = 20      # spiral
-    spiral_fov_os: float = 1.25  # spiral interleaves spaced for a 1.25x larger FOV (pushes aliasing out)
-    # ---- noise: complex Gaussian noise on every ADC sample, sized so the Cartesian image has this SNR
-    #      (mean brain signal / noise standard deviation). Same receiver for all designs: the noise per
-    #      sample grows as 1/sqrt(dwell), so a design that samples faster gets more noise per sample.
+    spiral_fov_os: float = 1.25  # spiral turns spaced for a 1.25x larger FOV (pushes aliasing out)
+    # ---- receiver noise, sized so that the Cartesian image has this SNR (mean brain signal / noise
+    #      standard deviation). All designs share the receiver: the noise per sample grows as
+    #      1 / sqrt(dwell), so a design that samples faster gets more noise per sample.
     snr: float = 30.0
     seed: int = 1234
     # ---- phantom
-    phantom_file: str = "data/subject05.npz"
+    phantom_file: str = str(ROOT / "data" / "subject05.npz")
     slice_index: int = 64        # axial slice of the 128^3 BrainWeb volume
 
     @property
-    def dk(self):                # k-space step = 1/FOV [1/m]
+    def dk(self):
+        """k-space step = 1 / FOV [1/m]."""
         return 1.0 / self.fov
 
     @property
-    def kmax(self):              # edge of k-space = N/(2 FOV) [1/m]
+    def kmax(self):
+        """Edge of k-space = N / (2 FOV) [1/m]."""
         return self.N / (2 * self.fov)
 
 

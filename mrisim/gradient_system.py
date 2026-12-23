@@ -1,4 +1,4 @@
-"""Gradient delay + eddy currents TOGETHER (one imperfect gradient system), and two ways to correct it.
+"""Gradient delay + eddy currents together (one imperfect gradient system), and two ways to correct it.
 
 The true system (what the simulation uses)
     On a real scanner the played gradient is the demanded one passed through the gradient chain. We model
@@ -15,16 +15,16 @@ Correction A: calibration scan (measured gradient response, done once per scanne
     (nonlinear least squares, several starting points). This is the standard way eddy currents are
     characterised for pre-emphasis. The fitted model then predicts the played gradient, and so the actual
     k-space path, of any sequence. The fix never sees the true parameters, only the noisy measurement.
-    (A fully non-parametric impulse response estimated in the frequency domain was tried first: the
-    measurement noise integrates into a k-space drift, so with this noise level the model fit is better.)
+    (The model fit is used instead of a non-parametric impulse response: there the measurement noise
+    integrates into a k-space drift.)
 
 Correction B: data only (no calibration scan)
     The parameters are estimated from the image data itself, with a SIMPLER model than the truth
     (per-axis delays + ONE eddy term with an assumed time constant of 1 ms):
-        radial          per-spoke delay from the phase slope of its projection, fitted per axis
-                        (tau(phi) = tau_x cos^2 phi + tau_y sin^2 phi), then autofocus for the eddy strength
-        Cartesian/spiral autofocus over (one delay, eddy strength): reconstruct with trial trajectories and
-                        keep the sharpest image (lowest entropy)
+        radial            per-spoke delay from the phase slope of its projection, fitted per axis
+                          (tau(phi) = tau_x cos^2 phi + tau_y sin^2 phi), then autofocus for the eddy strength
+        Cartesian/spiral  autofocus: reconstruct with trial trajectories and keep the sharpest image (lowest
+                          entropy), first over (one delay, eddy strength), then over the two delays separately
     The model is simpler than the truth on purpose: without a calibration scan the short / long eddy
     terms and the axis differences cannot all be told apart, so this shows what data alone can do.
 """
@@ -36,6 +36,8 @@ from scipy.optimize import least_squares
 from scipy.signal import lfilter
 
 from mrisim.config import GAMMA_BAR
+from mrisim.metrics import entropy
+from mrisim.recon import Gridded
 
 DT = 1e-6                                       # fine time step [s]
 ASSUMED_TAU_E = 1e-3                            # eddy time constant assumed by the data-only correction [s]
@@ -49,7 +51,8 @@ class GradientSystem:
                                                 # tau_e [s] one value or (tau_x, tau_y)
 
     def axis_terms(self, a):
-        return [(al[a], tau if np.isscalar(tau) else tau[a]) for al, tau in self.eddy]
+        """[(alpha, tau_e), ...] of axis a (0 = x, 1 = y)."""
+        return [(alpha[a], tau if np.isscalar(tau) else tau[a]) for alpha, tau in self.eddy]
 
     def apply(self, t, G):
         """Played gradient (n, 2) for the demanded gradient G (n, 2) on the grid t."""
@@ -57,9 +60,9 @@ class GradientSystem:
 
     def describe(self):
         parts = []
-        for a, ax in enumerate("xy"):
-            e = " + ".join(f"{100 * al:.3g} % @ {tau * 1e3:.3g} ms" for al, tau in self.axis_terms(a))
-            parts.append(f"{ax}: delay {self.delay_us[a]:.3g} us, eddy {e or 'none'}")
+        for a, axis in enumerate("xy"):
+            eddy = " + ".join(f"{100 * alpha:.3g} % @ {tau * 1e3:.3g} ms" for alpha, tau in self.axis_terms(a))
+            parts.append(f"{axis}: delay {self.delay_us[a]:.3g} us, eddy {eddy or 'none'}")
         return "; ".join(parts)
 
 
@@ -109,12 +112,9 @@ class Waveforms:
         return np.stack([np.interp(self.t_adc - shifts[a], self.t, C[:, a])
                          - np.interp(self.t_pulse - shifts[a], self.t, C[:, a]) for a in (0, 1)], 1)
 
-    def k_planned(self):
-        return self._k(self.C)
-
-    def k_played(self, G_played):
-        """Trajectory of an arbitrary played gradient waveform."""
-        return self._k(self._cumulative(G_played))
+    def k_played(self, system):
+        """Trajectory that a GradientSystem really plays."""
+        return self._k(self._cumulative(system.apply(self.t, self.G)))
 
     def k_trial(self, delays_s, alpha):
         """Data-only model: per-axis delays + one eddy term (strength alpha, time constant ASSUMED_TAU_E)."""
@@ -127,38 +127,41 @@ class Waveforms:
 
 # ------------------------------------------------------------------ correction A: calibration scan
 def calibrate(system, seed, noise_mTm=0.05):
-    """Simulated calibration measurement of the true `system` -> fitted GradientSystem (see the docstring)."""
+    """Simulated calibration measurement of the true `system` -> fitted GradientSystem."""
     rng = np.random.default_rng(seed)
     n = int(round(20e-3 / DT))
     t = np.arange(n) * DT
     slew, noise = 100.0 * GAMMA_BAR, noise_mTm * 1e-3 * GAMMA_BAR          # [Hz/m/s], [Hz/m]
-    tt = t - 1e-3
-    inputs = [np.clip(slew * np.minimum(tt, 2 * r - tt), 0, None) for r in (20e-6, 40e-6, 80e-6, 160e-6)]
-    amp = 20e-3 * GAMMA_BAR
-    for flat in (0.5e-3, 1e-3, 2e-3):
-        rise = amp / slew
-        inputs.append(np.clip(np.minimum(np.minimum(slew * tt, amp), slew * (2 * rise + flat - tt)), 0, None))
+    inputs = _calibration_waveforms(t - 1e-3, slew)
     fits = []
     for a in (0, 1):
-        meas = []
-        for inp in inputs:
-            Gin = np.zeros((n, 2)); Gin[:, a] = inp
-            meas.append(system.apply(t, Gin)[:, a] + noise * rng.standard_normal(n))
+        measured = []
+        for g in inputs:
+            G = np.zeros((n, 2))
+            G[:, a] = g
+            measured.append(system.apply(t, G)[:, a] + noise * rng.standard_normal(n))
 
-        def residual(p):            # p = delay [us], alpha1 [%], tau1 [ms], alpha2 [%], tau2 [ms]
+        def residual(p, measured=measured):     # p = delay [us], alpha1 [%], tau1 [ms], alpha2 [%], tau2 [ms]
             terms = [(p[1] / 100, p[2] * 1e-3), (p[3] / 100, p[4] * 1e-3)]
-            return np.concatenate([(apply_axis(t, inp, p[0], terms) - m) / noise for inp, m in zip(inputs, meas)])
+            return np.concatenate([(apply_axis(t, g, p[0], terms) - m) / noise for g, m in zip(inputs, measured)])
 
-        best = None
-        for x0 in ([0, 0.1, 0.05, 0.1, 0.5], [0, 0.1, 0.2, 0.1, 3.0], [0, 0.3, 0.1, 0.3, 1.0]):
-            r = least_squares(residual, x0, bounds=([-20, -5, 0.005, -5, 0.005], [20, 5, 20, 5, 20]),
-                              x_scale=[1, 0.1, 0.1, 0.1, 1])
-            if best is None or r.cost < best.cost:
-                best = r
-        fits.append(best.x)
+        starts = ([0, 0.1, 0.05, 0.1, 0.5], [0, 0.1, 0.2, 0.1, 3.0], [0, 0.3, 0.1, 0.3, 1.0])
+        results = [least_squares(residual, x0, bounds=([-20, -5, 0.005, -5, 0.005], [20, 5, 20, 5, 20]),
+                                 x_scale=[1, 0.1, 0.1, 0.1, 1]) for x0 in starts]
+        fits.append(min(results, key=lambda r: r.cost).x)
     fx, fy = fits
     return GradientSystem((fx[0], fy[0]), (((fx[1] / 100, fy[1] / 100), (fx[2] * 1e-3, fy[2] * 1e-3)),
                                            ((fx[3] / 100, fy[3] / 100), (fx[4] * 1e-3, fy[4] * 1e-3))))
+
+
+def _calibration_waveforms(t, slew):
+    """4 triangles (rise times 20-160 us) and 3 trapezoids (20 mT/m, flat tops 0.5-2 ms), starting at t = 0."""
+    waves = [np.clip(slew * np.minimum(t, 2 * rise - t), 0, None) for rise in (20e-6, 40e-6, 80e-6, 160e-6)]
+    top = 20e-3 * GAMMA_BAR
+    rise = top / slew
+    for flat in (0.5e-3, 1e-3, 2e-3):
+        waves.append(np.clip(np.minimum(np.minimum(slew * t, top), slew * (2 * rise + flat - t)), 0, None))
+    return waves
 
 
 # ------------------------------------------------------------------ correction B: data only
@@ -192,16 +195,11 @@ def fit_axis_delays(tau, phi):
     return tuple(np.linalg.lstsq(A, tau, rcond=None)[0])
 
 
-def entropy(img):
-    """Image entropy: lower = sharper (blur and ghosts spread the intensity over more pixels)."""
-    b = np.abs(img).ravel()
-    b = b / np.sqrt(np.sum(b ** 2))
-    b = b[b > 0]
-    return float(-np.sum(b * np.log(b)))
-
-
 def autofocus(cost, ranges, n=7, rounds=2):
-    """Minimise cost(*params) on a grid over `ranges` [(lo, hi), ...], then refine around the best point."""
+    """Minimise cost(*params) on a grid over `ranges` [(lo, hi), ...], then refine around the best point.
+
+    Returns (best parameters, number of cost evaluations).
+    """
     centre = [0.5 * (lo + hi) for lo, hi in ranges]
     half = [0.5 * (hi - lo) for lo, hi in ranges]
     cache = {}
@@ -218,3 +216,28 @@ def autofocus(cost, ranges, n=7, rounds=2):
         centre = list(best)
         half = [2 * h / (n - 1) for h in half]                      # next round: +- one old grid step
     return tuple(centre), len(cache)
+
+
+def estimate_from_data(design, waveforms, signal, cfg, n=7, rounds=2):
+    """Correction B: trajectory from this scan's own imaging signal.
+
+    n and rounds set the autofocus grid. Every trial trajectory gets its own Pipe-Menon weights: with the
+    planned path's weights for all trials, the entropy search prefers a wrong delay for spiral. Returns
+    (trajectory of every ADC sample, estimated parameters, number of trial reconstructions).
+    """
+    def entropy_at(delay_x_us, delay_y_us, eddy_pct):
+        k = waveforms.k_trial((delay_x_us * 1e-6, delay_y_us * 1e-6), eddy_pct / 100)
+        return entropy(Gridded(k[design.img], cfg)(signal))
+
+    eddy_range = (0.0, 1.5)                                          # [%]
+    if design.name == "radial":
+        tau, phi = radial_phase_slope(signal, design.k_img, design.t_adc[design.img], cfg.n_spokes, cfg.fov)
+        x, y = (1e6 * delay for delay in fit_axis_delays(tau, phi))
+        (eddy,), trials = autofocus(lambda e: entropy_at(x, y, e), [eddy_range], 2 * n, rounds)
+    else:
+        (both, eddy), first = autofocus(lambda d, e: entropy_at(d, d, e), [(-2.0, 8.0), eddy_range], n, rounds)
+        around = (both - 3.0, both + 3.0)
+        (x, y), second = autofocus(lambda dx, dy: entropy_at(dx, dy, eddy), [around, around], n, rounds)
+        trials = first + second
+    k = waveforms.k_trial((x * 1e-6, y * 1e-6), eddy / 100)
+    return k, {"delay_x_us": x, "delay_y_us": y, "eddy_pct": eddy}, trials

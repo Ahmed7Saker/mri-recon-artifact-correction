@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: If you use this project, please cite it as below.
+type: software
+title: "MRI Artifacts and Their Correction: Cartesian, Radial and Spiral Reconstruction"
+authors:
+  - given-names: Ziad
+    family-names: Nassif
+  - given-names: Sief
+    family-names: Sameh
+  - given-names: Ahmed
+    family-names: Saker
+  - given-names: Ahmed
+    family-names: Farahat
+version: 1.0.0
+license: MIT
+repository-code: https://github.com/Ahmed7Saker/noncartesian-mri-sim
+keywords:
+  - MRI
+  - image reconstruction
+  - artifact correction
+  - off-resonance correction
+  - gradient delay correction
+  - motion correction
+  - radial MRI
+  - spiral MRI
+  - Bloch simulation
+  - Pulseq
